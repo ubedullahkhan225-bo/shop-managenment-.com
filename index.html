@@ -1,0 +1,3422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ahmeddeen Book Store - Inventory Management</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Login Screen */
+        .login-container {
+            width: 100%;
+            max-width: 400px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            padding: 40px 30px;
+            text-align: center;
+        }
+
+        .logo {
+            margin-bottom: 25px;
+        }
+
+        .logo h1 {
+            color: #2c3e50;
+            font-size: 28px;
+            margin-bottom: 5px;
+        }
+
+        .logo p {
+            color: #7f8c8d;
+            font-size: 14px;
+        }
+
+        .login-form h2 {
+            color: #2c3e50;
+            margin-bottom: 25px;
+            font-weight: 600;
+        }
+
+        .password-input {
+            position: relative;
+            margin-bottom: 25px;
+        }
+
+        .password-input input {
+            width: 100%;
+            padding: 14px 45px 14px 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        .password-input input:focus {
+            border-color: #3498db;
+            outline: none;
+        }
+
+        .password-input i {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #7f8c8d;
+        }
+
+        .login-btn {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 14px;
+            width: 100%;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .login-btn:hover {
+            background-color: #2980b9;
+        }
+
+        .error-msg {
+            color: #e74c3c;
+            margin-top: 10px;
+            font-size: 14px;
+            display: none;
+        }
+
+        /* Dashboard */
+        .dashboard-container {
+            width: 100%;
+            min-height: 100vh;
+            display: none;
+        }
+
+        .header {
+            background-color: #2c3e50;
+            color: white;
+            padding: 15px 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .header-left h1 {
+            font-size: 22px;
+        }
+
+        .header-left p {
+            font-size: 14px;
+            color: #bdc3c7;
+        }
+
+        .header-right button {
+            background-color: #e74c3c;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .main-content {
+            display: flex;
+            min-height: calc(100vh - 70px);
+        }
+
+        .sidebar {
+            width: 250px;
+            background-color: #34495e;
+            padding: 20px 0;
+        }
+
+        .nav-item {
+            padding: 15px 25px;
+            color: #ecf0f1;
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .nav-item:hover, .nav-item.active {
+            background-color: #2c3e50;
+        }
+
+        .nav-item i {
+            margin-right: 12px;
+            width: 20px;
+        }
+
+        .content-area {
+            flex: 1;
+            padding: 25px;
+            overflow-y: auto;
+        }
+
+        .section {
+            display: none;
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            margin-bottom: 25px;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        .section-title {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #ecf0f1;
+            font-size: 22px;
+        }
+
+        /* Form Styles */
+        .form-row {
+            display: flex;
+            flex-wrap: wrap;
+            margin: 0 -10px;
+        }
+
+        .form-group {
+            flex: 1;
+            min-width: 200px;
+            padding: 0 10px;
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #2c3e50;
+            font-weight: 500;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 15px;
+        }
+
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background-color: #3498db;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: #2980b9;
+        }
+
+        .btn-success {
+            background-color: #27ae60;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background-color: #219653;
+        }
+
+        .btn-danger {
+            background-color: #e74c3c;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background-color: #c0392b;
+        }
+
+        .btn-warning {
+            background-color: #f39c12;
+            color: white;
+        }
+
+        .btn-warning:hover {
+            background-color: #d68910;
+        }
+
+        .btn-info {
+            background-color: #17a2b8;
+            color: white;
+        }
+
+        .btn-info:hover {
+            background-color: #138496;
+        }
+
+        .btn-whatsapp {
+            background-color: #25D366;
+            color: white;
+        }
+
+        .btn-whatsapp:hover {
+            background-color: #1DA851;
+        }
+
+        /* Table Styles */
+        .table-container {
+            overflow-x: auto;
+            margin-top: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        th {
+            background-color: #f8f9fa;
+            color: #2c3e50;
+            font-weight: 600;
+        }
+
+        tr:hover {
+            background-color: #f9f9f9;
+        }
+
+        .action-btn {
+            padding: 5px 10px;
+            margin-right: 5px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 13px;
+        }
+
+        /* Search Section */
+        .search-container {
+            display: flex;
+            margin-bottom: 20px;
+        }
+
+        .search-input {
+            flex: 1;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px 0 0 6px;
+            font-size: 15px;
+        }
+
+        .search-btn {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 0 20px;
+            border-radius: 0 6px 6px 0;
+            cursor: pointer;
+        }
+
+        /* Stats Cards */
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        }
+
+        .stat-title {
+            color: #7f8c8d;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+
+        .stat-value {
+            color: #2c3e50;
+            font-size: 28px;
+            font-weight: 700;
+        }
+
+        .stat-card.credit {
+            border-left: 5px solid #e74c3c;
+        }
+
+        .stat-card.cash {
+            border-left: 5px solid #27ae60;
+        }
+
+        .stat-card.total {
+            border-left: 5px solid #3498db;
+        }
+
+        .stat-card.whatsapp {
+            border-left: 5px solid #25D366;
+        }
+
+        /* Professional Receipt Styles */
+        .receipt-container {
+            background: white;
+            width: 100%;
+            max-width: 400px;
+            margin: 0 auto;
+            padding: 0;
+            font-family: 'Courier New', monospace;
+            border: 1px solid #ddd;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .receipt-header {
+            text-align: center;
+            padding: 20px;
+            border-bottom: 2px dashed #ddd;
+            background: linear-gradient(135deg, #2c3e50 0%, #3498db 100%);
+            color: white;
+        }
+
+        .receipt-header h2 {
+            font-size: 24px;
+            margin-bottom: 5px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .receipt-header p {
+            font-size: 12px;
+            margin: 3px 0;
+            opacity: 0.9;
+        }
+
+        .receipt-store-info {
+            padding: 15px;
+            text-align: center;
+            background: #f8f9fa;
+            border-bottom: 1px dashed #ddd;
+        }
+
+        .receipt-store-info p {
+            margin: 3px 0;
+            font-size: 12px;
+        }
+
+        .receipt-details {
+            padding: 15px;
+            border-bottom: 1px dashed #ddd;
+        }
+
+        .receipt-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            font-size: 13px;
+        }
+
+        .receipt-row.label {
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        .receipt-items {
+            width: 100%;
+        }
+
+        .receipt-item-header {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 15px;
+            background: #f8f9fa;
+            font-weight: 600;
+            border-bottom: 1px solid #ddd;
+            font-size: 12px;
+        }
+
+        .receipt-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 15px;
+            border-bottom: 1px dashed #eee;
+            font-size: 12px;
+        }
+
+        .receipt-item-name {
+            flex: 3;
+        }
+
+        .receipt-item-qty {
+            flex: 1;
+            text-align: center;
+        }
+
+        .receipt-item-price {
+            flex: 1;
+            text-align: right;
+        }
+
+        .receipt-item-total {
+            flex: 1;
+            text-align: right;
+        }
+
+        .receipt-totals {
+            padding: 15px;
+            border-top: 2px dashed #ddd;
+        }
+
+        .receipt-total-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            font-size: 13px;
+        }
+
+        .receipt-total-row.grand-total {
+            font-size: 16px;
+            font-weight: 700;
+            border-top: 2px solid #2c3e50;
+            margin-top: 10px;
+            padding-top: 15px;
+            color: #2c3e50;
+        }
+
+        .receipt-footer {
+            padding: 15px;
+            text-align: center;
+            background: #f8f9fa;
+            border-top: 1px dashed #ddd;
+            font-size: 11px;
+            line-height: 1.4;
+        }
+
+        .receipt-barcode {
+            text-align: center;
+            margin: 15px 0;
+            font-family: 'Libre Barcode 128', cursive;
+            font-size: 36px;
+            letter-spacing: 3px;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 450px;
+            max-height: 90vh;
+            overflow-y: auto;
+            padding: 20px;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #7f8c8d;
+        }
+
+        /* Customer Balance Styles */
+        .balance-info {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 4px solid #3498db;
+        }
+
+        .balance-info h4 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+
+        .balance-amount {
+            font-size: 24px;
+            font-weight: 700;
+            color: #e74c3c;
+        }
+
+        /* Payment History */
+        .payment-history {
+            margin-top: 30px;
+        }
+
+        .payment-item {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .payment-date {
+            color: #7f8c8d;
+            font-size: 14px;
+        }
+
+        .payment-amount {
+            font-weight: 600;
+            color: #27ae60;
+        }
+
+        .payment-type {
+            padding: 3px 10px;
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .payment-type.credit {
+            background: #ffebee;
+            color: #e74c3c;
+        }
+
+        .payment-type.payment {
+            background: #e8f5e9;
+            color: #27ae60;
+        }
+
+        /* WhatsApp Notification Styles */
+        .whatsapp-preview {
+            background: #f8f9fa;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 20px 0;
+            font-family: monospace;
+            white-space: pre-wrap;
+            max-height: 200px;
+            overflow-y: auto;
+            background-color: #f0fff4;
+            border-left: 4px solid #25D366;
+        }
+
+        .whatsapp-controls {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .whatsapp-status {
+            padding: 5px 10px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .whatsapp-status.sent {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .whatsapp-status.pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .whatsapp-status.failed {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        /* Settings Section */
+        .settings-card {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .settings-card h4 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eee;
+        }
+
+        /* Receipt Preview Section */
+        .receipt-preview-container {
+            width: 100%;
+            overflow-x: auto;
+            margin: 20px 0;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+        }
+
+        .receipt-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .main-content {
+                flex-direction: column;
+            }
+            
+            .sidebar {
+                width: 100%;
+                padding: 10px 0;
+            }
+            
+            .nav-item {
+                padding: 12px 20px;
+            }
+            
+            .form-row {
+                flex-direction: column;
+            }
+            
+            .stats-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .receipt-actions {
+                flex-direction: column;
+            }
+            
+            .receipt-container {
+                max-width: 100%;
+            }
+        }
+
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            .receipt-container, .receipt-container * {
+                visibility: visible;
+            }
+            .receipt-container {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                max-width: 100%;
+                box-shadow: none;
+                border: none;
+            }
+        }
+    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Libre+Barcode+128&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Login Screen -->
+    <div class="login-container" id="loginContainer">
+        <div class="logo">
+            <h1><i class="fas fa-book"></i> Ahmedeen Book Store</h1>
+            <p>Inventory & Billing Management System</p>
+        </div>
+        <div class="login-form">
+            <h2>Login to Dashboard</h2>
+            <div class="password-input">
+                <input type="password" id="passwordInput" placeholder="Enter password (ahmedeen123)" autocomplete="off">
+                <i class="fas fa-lock"></i>
+            </div>
+            <button class="login-btn" id="loginBtn">Login</button>
+            <div class="error-msg" id="errorMsg">Incorrect password. Please try again.</div>
+        </div>
+    </div>
+
+    <!-- Dashboard -->
+    <div class="dashboard-container" id="dashboardContainer">
+        <div class="header">
+            <div class="header-left">
+                <h1><i class="fas fa-book"></i> Ahmedeen Book Store Dashboard</h1>
+                <p>Inventory, Billing & Credit Management System</p>
+            </div>
+            <div class="header-right">
+                <button id="logoutBtn"><i class="fas fa-sign-out-alt"></i> Logout</button>
+            </div>
+        </div>
+        
+        <div class="main-content">
+            <div class="sidebar">
+                <div class="nav-item active" data-section="dashboard">
+                    <i class="fas fa-tachometer-alt"></i> Dashboard
+                </div>
+                <div class="nav-item" data-section="addProduct">
+                    <i class="fas fa-plus-circle"></i> Add Product
+                </div>
+                <div class="nav-item" data-section="searchProduct">
+                    <i class="fas fa-search"></i> Search & Sell
+                </div>
+                <div class="nav-item" data-section="customerCredit">
+                    <i class="fas fa-users"></i> Customer Credit
+                </div>
+                <div class="nav-item" data-section="customerPayments">
+                    <i class="fas fa-money-bill-wave"></i> Customer Payments
+                </div>
+                <div class="nav-item" data-section="whatsappSettings">
+                    <i class="fab fa-whatsapp"></i> WhatsApp Settings
+                </div>
+                <div class="nav-item" data-section="receiptSettings">
+                    <i class="fas fa-receipt"></i> Receipt Settings
+                </div>
+                <div class="nav-item" data-section="stockManagement">
+                    <i class="fas fa-boxes"></i> Stock Management
+                </div>
+                <div class="nav-item" data-section="dailySummary">
+                    <i class="fas fa-chart-line"></i> Daily Summary
+                </div>
+            </div>
+            
+            <div class="content-area">
+                <!-- Dashboard Section -->
+                <div class="section active" id="dashboard">
+                    <h2 class="section-title">Dashboard Overview</h2>
+                    <div class="stats-container">
+                        <div class="stat-card credit">
+                            <div class="stat-title">Total Credit Balance</div>
+                            <div class="stat-value" id="creditTotal">Rs 0</div>
+                        </div>
+                        <div class="stat-card cash">
+                            <div class="stat-title">Today's Cash Sales</div>
+                            <div class="stat-value" id="cashTotal">Rs 0</div>
+                        </div>
+                        <div class="stat-card total">
+                            <div class="stat-title">Total Sales Today</div>
+                            <div class="stat-value" id="salesTotal">Rs 0</div>
+                        </div>
+                        <div class="stat-card whatsapp">
+                            <div class="stat-title">WhatsApp Sent Today</div>
+                            <div class="stat-value" id="whatsappSent">0</div>
+                        </div>
+                    </div>
+                    
+                    <div class="table-container">
+                        <h3>Recent Transactions</h3>
+                        <table id="recentTransactions">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Customer</th>
+                                    <th>Type</th>
+                                    <th>Amount</th>
+                                    <th>WhatsApp</th>
+                                    <th>Date</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Transactions will be added dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                
+                <!-- Add Product Section -->
+                <div class="section" id="addProduct">
+                    <h2 class="section-title">Add New Product</h2>
+                    <form id="addProductForm">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="productName">Product Name *</label>
+                                <input type="text" id="productName" class="form-control" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="productCode">Product Code/Number *</label>
+                                <input type="text" id="productCode" class="form-control" required>
+                            </div>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="scalePrice">Scale/Selling Price (Rs) *</label>
+                                <input type="number" id="scalePrice" class="form-control" min="0" step="0.01" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="costPrice">Cost Price (Rs) *</label>
+                                <input type="number" id="costPrice" class="form-control" min="0" step="0.01" required>
+                            </div>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="quantity">Initial Stock Quantity *</label>
+                                <input type="number" id="quantity" class="form-control" min="0" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="category">Category</label>
+                                <input type="text" id="category" class="form-control" placeholder="e.g., Books, Stationery">
+                            </div>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Save Product</button>
+                    </form>
+                    
+                    <div class="table-container" style="margin-top: 30px;">
+                        <h3>All Products</h3>
+                        <table id="productsTable">
+                            <thead>
+                                <tr>
+                                    <th>Code</th>
+                                    <th>Name</th>
+                                    <th>Stock</th>
+                                    <th>Cost Price</th>
+                                    <th>Sell Price</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Products will be added dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                
+                <!-- Search & Sell Section -->
+                <div class="section" id="searchProduct">
+                    <h2 class="section-title">Search & Sell Products</h2>
+                    <div class="search-container">
+                        <input type="text" id="searchProductInput" class="search-input" placeholder="Search by product name or code...">
+                        <button class="search-btn" id="searchProductBtn"><i class="fas fa-search"></i> Search</button>
+                    </div>
+                    
+                    <div id="searchResults">
+                        <!-- Search results will appear here -->
+                    </div>
+                    
+                    <div id="cartSection" style="display: none;">
+                        <h3>Shopping Cart</h3>
+                        <table id="cartTable">
+                            <thead>
+                                <tr>
+                                    <th>Product</th>
+                                    <th>Quantity</th>
+                                    <th>Price</th>
+                                    <th>Total</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Cart items will be added dynamically -->
+                            </tbody>
+                        </table>
+                        <div style="text-align: right; margin-top: 20px;">
+                            <h4>Total: Rs <span id="cartTotal">0</span></h4>
+                            <div class="whatsapp-controls" id="whatsappToggleSection" style="display: none; margin-bottom: 15px;">
+                                <label>
+                                    <input type="checkbox" id="sendWhatsappCheckbox" checked> Send WhatsApp to Customer
+                                </label>
+                            </div>
+                            <div class="receipt-actions">
+                                <button class="btn btn-success" id="checkoutBtn"><i class="fas fa-cash-register"></i> Cash Sale</button>
+                                <button class="btn btn-primary" id="creditCheckoutBtn"><i class="fas fa-user-clock"></i> Credit Sale</button>
+                                <button class="btn btn-warning" id="previewReceiptBtn"><i class="fas fa-eye"></i> Preview Receipt</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Customer Credit Section -->
+                <div class="section" id="customerCredit">
+                    <h2 class="section-title">Customer Credit Management</h2>
+                    <button class="btn btn-primary" id="addCustomerBtn" style="margin-bottom: 20px;">
+                        <i class="fas fa-user-plus"></i> Add New Customer
+                    </button>
+                    
+                    <div class="table-container">
+                        <table id="customersTable">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Name</th>
+                                    <th>Phone</th>
+                                    <th>Address</th>
+                                    <th>Credit Balance</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Customers will be added dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                
+                <!-- Customer Payments Section -->
+                <div class="section" id="customerPayments">
+                    <h2 class="section-title">Customer Payments Management</h2>
+                    
+                    <div class="search-container">
+                        <input type="text" id="searchCustomerPayment" class="search-input" placeholder="Search customer by name or phone...">
+                        <button class="search-btn" id="searchCustomerPaymentBtn"><i class="fas fa-search"></i> Search</button>
+                    </div>
+                    
+                    <div id="customerPaymentResults">
+                        <!-- Customer payment results will appear here -->
+                    </div>
+                    
+                    <div id="paymentHistorySection" style="display: none;">
+                        <div class="balance-info" id="customerBalanceInfo">
+                            <!-- Customer balance info will appear here -->
+                        </div>
+                        
+                        <div class="payment-history">
+                            <h4>Payment History</h4>
+                            <div id="paymentHistoryList">
+                                <!-- Payment history will appear here -->
+                            </div>
+                        </div>
+                        
+                        <div id="makePaymentSection" style="margin-top: 30px;">
+                            <h4>Make New Payment</h4>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="paymentAmountInput">Payment Amount (Rs)</label>
+                                    <input type="number" id="paymentAmountInput" class="form-control" min="1" step="0.01" placeholder="Enter amount">
+                                </div>
+                                <div class="form-group">
+                                    <label for="paymentMethod">Payment Method</label>
+                                    <select id="paymentMethod" class="form-control">
+                                        <option value="cash">Cash</option>
+                                        <option value="bank">Bank Transfer</option>
+                                        <option value="jazzcash">JazzCash</option>
+                                        <option value="easypaisa">EasyPaisa</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="paymentNotes">Notes (Optional)</label>
+                                <textarea id="paymentNotes" class="form-control" rows="2" placeholder="Any additional notes"></textarea>
+                            </div>
+                            <div class="whatsapp-controls">
+                                <label>
+                                    <input type="checkbox" id="sendPaymentWhatsappCheckbox" checked> Send WhatsApp Notification
+                                </label>
+                            </div>
+                            <button class="btn btn-success" id="processCustomerPaymentBtn">
+                                <i class="fas fa-check-circle"></i> Process Payment
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- WhatsApp Settings Section -->
+                <div class="section" id="whatsappSettings">
+                    <h2 class="section-title">WhatsApp Notification Settings</h2>
+                    
+                    <div class="settings-card">
+                        <h4>WhatsApp Business Configuration</h4>
+                        <div class="form-group">
+                            <label for="whatsappBusinessPhone">WhatsApp Business Phone Number</label>
+                            <input type="text" id="whatsappBusinessPhone" class="form-control" 
+                                   placeholder="923001234567 (Khatti wala number)" value="923001234567">
+                            <small class="text-muted">Ahmedeen Book Store کا WhatsApp Business نمبر درج کریں</small>
+                        </div>
+                        <div class="form-group">
+                            <label for="whatsappBusinessName">Business Name</label>
+                            <input type="text" id="whatsappBusinessName" class="form-control" 
+                                   value="Ahmedeen Book Store" placeholder="Business Name">
+                        </div>
+                        <button class="btn btn-primary" id="saveWhatsappSettingsBtn">
+                            <i class="fab fa-whatsapp"></i> Save WhatsApp Settings
+                        </button>
+                    </div>
+                    
+                    <div class="settings-card">
+                        <h4>WhatsApp Message Templates</h4>
+                        <div class="form-group">
+                            <label for="creditSaleWhatsappTemplate">Credit Sale WhatsApp Template</label>
+                            <textarea id="creditSaleWhatsappTemplate" class="form-control" rows="4">
+📚 *Ahmedeen Book Store*
+-------------------------
+*نئی خریداری:*
+مقدار: Rs {new_bill}
+
+*پچھلا بیلنس:*
+Rs {old_balance}
+
+*کل واجب الادا:*
+Rs {total_balance}
+
+*تاریخ:* {date}
+📞 رابطہ: 0300-XXXXXXX
+
+اللہ پاک آپ کو خوش رکھے 🤲</textarea>
+                            <small class="text-muted">Variables: {customer_name}, {new_bill}, {old_balance}, {total_balance}, {date}</small>
+                        </div>
+                        <div class="form-group">
+                            <label for="paymentWhatsappTemplate">Payment Received WhatsApp Template</label>
+                            <textarea id="paymentWhatsappTemplate" class="form-control" rows="4">
+📚 *Ahmedeen Book Store*
+-------------------------
+*ادائیگی موصول ہوئی:*
+مقدار: Rs {payment_amount}
+
+*پچھلا بیلنس:*
+Rs {old_balance}
+
+*نیا بیلنس:*
+Rs {new_balance}
+
+*تاریخ:* {date}
+📞 رابطہ: 0300-XXXXXXX
+
+اللہ پاک آپ کو خوش رکھے 🤲</textarea>
+                            <small class="text-muted">Variables: {customer_name}, {payment_amount}, {old_balance}, {new_balance}, {date}</small>
+                        </div>
+                        <button class="btn btn-primary" id="saveWhatsappTemplatesBtn">
+                            <i class="fas fa-save"></i> Save Templates
+                        </button>
+                    </div>
+                    
+                    <div class="settings-card">
+                        <h4>WhatsApp Test & Preview</h4>
+                        <div class="form-group">
+                            <label for="testWhatsappNumber">Test WhatsApp Number</label>
+                            <input type="text" id="testWhatsappNumber" class="form-control" placeholder="923001234567">
+                        </div>
+                        <div class="form-group">
+                            <label>Preview Credit Sale WhatsApp</label>
+                            <div class="whatsapp-preview" id="creditSaleWhatsappPreview">
+                                WhatsApp preview will appear here...
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Preview Payment WhatsApp</label>
+                            <div class="whatsapp-preview" id="paymentWhatsappPreview">
+                                WhatsApp preview will appear here...
+                            </div>
+                        </div>
+                        <button class="btn btn-whatsapp" id="testWhatsappBtn">
+                            <i class="fab fa-whatsapp"></i> Send Test WhatsApp
+                        </button>
+                        <button class="btn btn-info" id="openWhatsappWebBtn">
+                            <i class="fab fa-whatsapp"></i> Open WhatsApp Web
+                        </button>
+                    </div>
+                    
+                    <div class="settings-card">
+                        <h4>WhatsApp Sent History</h4>
+                        <div class="table-container">
+                            <table id="whatsappHistoryTable">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Customer</th>
+                                        <th>Phone</th>
+                                        <th>Type</th>
+                                        <th>Status</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <!-- WhatsApp history will be added dynamically -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Receipt Settings Section -->
+                <div class="section" id="receiptSettings">
+                    <h2 class="section-title">Receipt & Invoice Settings</h2>
+                    
+                    <div class="settings-card">
+                        <h4>Shop Information</h4>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="shopName">Shop Name *</label>
+                                <input type="text" id="shopName" class="form-control" value="Ahmedeen Book Store">
+                            </div>
+                            <div class="form-group">
+                                <label for="shopAddress">Shop Address</label>
+                                <input type="text" id="shopAddress" class="form-control" value="Main Bazaar, Kamoon Shaheed">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="shopPhone">Phone Number</label>
+                                <input type="text" id="shopPhone" class="form-control" value="0300-XXXXXXX">
+                            </div>
+                            <div class="form-group">
+                                <label for="shopEmail">Email Address</label>
+                                <input type="email" id="shopEmail" class="form-control" value="info@ahmedeenbooks.com">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="shopTaxNumber">Tax Number / NTN (Optional)</label>
+                            <input type="text" id="shopTaxNumber" class="form-control" placeholder="Enter tax number if applicable">
+                        </div>
+                    </div>
+                    
+                    <div class="settings-card">
+                        <h4>Receipt Design</h4>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="receiptHeaderColor">Header Color</label>
+                                <input type="color" id="receiptHeaderColor" class="form-control" value="#2c3e50" style="height: 40px;">
+                            </div>
+                            <div class="form-group">
+                                <label for="receiptFooterText">Footer Text</label>
+                                <textarea id="receiptFooterText" class="form-control" rows="3">Thank you for shopping with us!\nPlease bring this receipt for any exchange.\n*** Goods once sold will not be taken back ***</textarea>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="receiptLogo">Shop Logo URL (Optional)</label>
+                            <input type="text" id="receiptLogo" class="form-control" placeholder="https://example.com/logo.png">
+                            <small class="text-muted">Enter URL of your shop logo to display on receipts</small>
+                        </div>
+                    </div>
+                    
+                    <div class="settings-card">
+                        <h4>Receipt Preview</h4>
+                        <div class="receipt-preview-container">
+                            <div class="receipt-container" id="receiptPreview">
+                                <!-- Receipt preview will be generated here -->
+                            </div>
+                        </div>
+                        <div class="receipt-actions">
+                            <button class="btn btn-primary" id="updateReceiptPreviewBtn">
+                                <i class="fas fa-sync-alt"></i> Update Preview
+                            </button>
+                            <button class="btn btn-success" id="saveReceiptSettingsBtn">
+                                <i class="fas fa-save"></i> Save Receipt Settings
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="settings-card">
+                        <h4>Receipt History</h4>
+                        <div class="table-container">
+                            <table id="receiptHistoryTable">
+                                <thead>
+                                    <tr>
+                                        <th>Receipt No</th>
+                                        <th>Date</th>
+                                        <th>Customer</th>
+                                        <th>Amount</th>
+                                        <th>Type</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <!-- Receipt history will be added dynamically -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Stock Management Section -->
+                <div class="section" id="stockManagement">
+                    <h2 class="section-title">Stock Management</h2>
+                    <p>View and update product stock levels. When you sell a product, stock is automatically deducted.</p>
+                    
+                    <div class="table-container">
+                        <table id="stockTable">
+                            <thead>
+                                <tr>
+                                    <th>Product Code</th>
+                                    <th>Product Name</th>
+                                    <th>Current Stock</th>
+                                    <th>Last Updated</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Stock will be added dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                
+                <!-- Daily Summary Section -->
+                <div class="section" id="dailySummary">
+                    <h2 class="section-title">Daily Sales Summary</h2>
+                    <div class="stats-container">
+                        <div class="stat-card">
+                            <div class="stat-title">Today's Date</div>
+                            <div class="stat-value" id="todayDate"></div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-title">Total Sales</div>
+                            <div class="stat-value" id="dailySalesTotal">Rs 0</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-title">Products Sold</div>
+                            <div class="stat-value" id="productsSold">0</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-title">Receipts Generated</div>
+                            <div class="stat-value" id="receiptsGenerated">0</div>
+                        </div>
+                    </div>
+                    
+                    <div class="table-container">
+                        <h3>Today's Transactions</h3>
+                        <table id="dailyTransactions">
+                            <thead>
+                                <tr>
+                                    <th>Time</th>
+                                    <th>Customer</th>
+                                    <th>Type</th>
+                                    <th>Amount</th>
+                                    <th>Receipt</th>
+                                    <th>Details</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Daily transactions will be added dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <div style="text-align: center; margin-top: 30px;">
+                        <button class="btn btn-primary" id="printSummaryBtn"><i class="fas fa-print"></i> Print Daily Summary</button>
+                        <button class="btn btn-success" id="exportPdfBtn"><i class="fas fa-file-pdf"></i> Export as PDF</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Receipt Modal -->
+    <div class="modal" id="receiptModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Sales Receipt</h2>
+                <button class="close-modal" id="closeReceiptModal">&times;</button>
+            </div>
+            <div id="receiptContent">
+                <!-- Receipt content will be generated here -->
+            </div>
+            <div style="text-align: center; margin-top: 20px;">
+                <div id="whatsappStatusSection" style="margin-bottom: 15px;"></div>
+                <div class="receipt-actions">
+                    <button class="btn btn-primary" id="printReceiptBtn"><i class="fas fa-print"></i> Print Receipt</button>
+                    <button class="btn btn-success" id="saveReceiptBtn"><i class="fas fa-save"></i> Save Transaction</button>
+                    <button class="btn btn-warning" id="downloadReceiptBtn"><i class="fas fa-download"></i> Download PDF</button>
+                    <button class="btn btn-whatsapp" id="sendWhatsappBtn">
+                        <i class="fab fa-whatsapp"></i> Send WhatsApp
+                    </button>
+                    <button class="btn btn-whatsapp" id="resendWhatsappBtn" style="display: none;">
+                        <i class="fab fa-whatsapp"></i> Resend WhatsApp
+                    </button>
+                    <button class="btn btn-info" id="emailReceiptBtn"><i class="fas fa-envelope"></i> Email Receipt</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Payment Receipt Modal -->
+    <div class="modal" id="paymentReceiptModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Payment Receipt</h2>
+                <button class="close-modal" id="closePaymentReceiptModal">&times;</button>
+            </div>
+            <div id="paymentReceiptContent">
+                <!-- Payment receipt content will be generated here -->
+            </div>
+            <div style="text-align: center; margin-top: 20px;">
+                <div id="paymentWhatsappStatusSection" style="margin-bottom: 15px;"></div>
+                <div class="receipt-actions">
+                    <button class="btn btn-primary" id="printPaymentReceiptBtn"><i class="fas fa-print"></i> Print Receipt</button>
+                    <button class="btn btn-success" id="downloadPaymentReceiptBtn"><i class="fas fa-download"></i> Download PDF</button>
+                    <button class="btn btn-whatsapp" id="sendPaymentWhatsappBtn">
+                        <i class="fab fa-whatsapp"></i> Send WhatsApp
+                    </button>
+                    <button class="btn btn-whatsapp" id="resendPaymentWhatsappBtn" style="display: none;">
+                        <i class="fab fa-whatsapp"></i> Resend WhatsApp
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Customer Modal -->
+    <div class="modal" id="customerModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="customerModalTitle">Add New Customer</h2>
+                <button class="close-modal" id="closeCustomerModal">&times;</button>
+            </div>
+            <form id="customerForm">
+                <input type="hidden" id="customerId">
+                <div class="form-group">
+                    <label for="customerName">Customer Name *</label>
+                    <input type="text" id="customerName" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label for="customerPhone">Phone Number *</label>
+                    <input type="text" id="customerPhone" class="form-control" required placeholder="03001234567">
+                </div>
+                <div class="form-group">
+                    <label for="customerAddress">Address</label>
+                    <textarea id="customerAddress" class="form-control" rows="3"></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="initialBalance">Initial Credit Balance (Rs)</label>
+                    <input type="number" id="initialBalance" class="form-control" min="0" step="0.01" value="0">
+                </div>
+                <div class="form-group">
+                    <label for="customerEmail">Email (Optional)</label>
+                    <input type="email" id="customerEmail" class="form-control" placeholder="customer@example.com">
+                </div>
+                <button type="submit" class="btn btn-primary">Save Customer</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Password validation
+        const correctPassword = "ahmedeen123";
+        const loginContainer = document.getElementById('loginContainer');
+        const dashboardContainer = document.getElementById('dashboardContainer');
+        const passwordInput = document.getElementById('passwordInput');
+        const loginBtn = document.getElementById('loginBtn');
+        const errorMsg = document.getElementById('errorMsg');
+        const logoutBtn = document.getElementById('logoutBtn');
+
+        loginBtn.addEventListener('click', function() {
+            if (passwordInput.value === correctPassword) {
+                loginContainer.style.display = 'none';
+                dashboardContainer.style.display = 'block';
+                loadDashboardData();
+                loadWhatsappHistory();
+                loadReceiptHistory();
+            } else {
+                errorMsg.style.display = 'block';
+                passwordInput.style.borderColor = '#e74c3c';
+            }
+        });
+
+        passwordInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                loginBtn.click();
+            }
+        });
+
+        logoutBtn.addEventListener('click', function() {
+            dashboardContainer.style.display = 'none';
+            loginContainer.style.display = 'block';
+            passwordInput.value = '';
+            errorMsg.style.display = 'none';
+            passwordInput.style.borderColor = '#ddd';
+        });
+
+        // Navigation between sections
+        const navItems = document.querySelectorAll('.nav-item');
+        const sections = document.querySelectorAll('.section');
+
+        navItems.forEach(item => {
+            item.addEventListener('click', function() {
+                const targetSection = this.getAttribute('data-section');
+                
+                // Update active nav item
+                navItems.forEach(nav => nav.classList.remove('active'));
+                this.classList.add('active');
+                
+                // Show target section
+                sections.forEach(section => {
+                    section.classList.remove('active');
+                    if (section.id === targetSection) {
+                        section.classList.add('active');
+                        
+                        // Load data for specific sections
+                        if (targetSection === 'dashboard') {
+                            loadDashboardData();
+                        } else if (targetSection === 'addProduct') {
+                            loadProductsTable();
+                        } else if (targetSection === 'searchProduct') {
+                            // Clear search results
+                            document.getElementById('searchResults').innerHTML = '';
+                            document.getElementById('cartSection').style.display = 'none';
+                        } else if (targetSection === 'customerCredit') {
+                            loadCustomersTable();
+                        } else if (targetSection === 'customerPayments') {
+                            // Clear payment section
+                            document.getElementById('customerPaymentResults').innerHTML = '<p>Search for a customer to view payment details.</p>';
+                            document.getElementById('paymentHistorySection').style.display = 'none';
+                        } else if (targetSection === 'whatsappSettings') {
+                            loadWhatsappSettings();
+                            updateWhatsappPreviews();
+                            loadWhatsappHistory();
+                        } else if (targetSection === 'receiptSettings') {
+                            loadReceiptSettings();
+                            updateReceiptPreview();
+                            loadReceiptHistory();
+                        } else if (targetSection === 'stockManagement') {
+                            loadStockTable();
+                        } else if (targetSection === 'dailySummary') {
+                            loadDailySummary();
+                        }
+                    }
+                });
+            });
+        });
+
+        // Initialize data storage
+        let products = JSON.parse(localStorage.getItem('ahmedeenProducts')) || [];
+        let customers = JSON.parse(localStorage.getItem('ahmedeenCustomers')) || [];
+        let transactions = JSON.parse(localStorage.getItem('ahmedeenTransactions')) || [];
+        let whatsappHistory = JSON.parse(localStorage.getItem('ahmedeenWhatsappHistory')) || [];
+        let receiptSettings = JSON.parse(localStorage.getItem('ahmedeenReceiptSettings')) || {
+            shopName: 'Ahmedeen Book Store',
+            shopAddress: 'Main Bazaar, Kamoon Shaheed',
+            shopPhone: '0300-XXXXXXX',
+            shopEmail: 'info@ahmedeenbooks.com',
+            shopTaxNumber: '',
+            receiptHeaderColor: '#2c3e50',
+            receiptFooterText: 'Thank you for shopping with us!\nPlease bring this receipt for any exchange.\n*** Goods once sold will not be taken back ***',
+            receiptLogo: ''
+        };
+        let whatsappSettings = JSON.parse(localStorage.getItem('ahmedeenWhatsappSettings')) || {
+            businessPhone: '923001234567',
+            businessName: 'Ahmedeen Book Store',
+            apiKey: '',
+            creditSaleTemplate: `📚 *Ahmedeen Book Store*
+-------------------------
+*نئی خریداری:*
+مقدار: Rs {new_bill}
+
+*پچھلا بیلنس:*
+Rs {old_balance}
+
+*کل واجب الادا:*
+Rs {total_balance}
+
+*تاریخ:* {date}
+📞 رابطہ: 0300-XXXXXXX
+
+اللہ پاک آپ کو خوش رکھے 🤲`,
+            paymentTemplate: `📚 *Ahmedeen Book Store*
+-------------------------
+*ادائیگی موصول ہوئی:*
+مقدار: Rs {payment_amount}
+
+*پچھلا بیلنس:*
+Rs {old_balance}
+
+*نیا بیلنس:*
+Rs {new_balance}
+
+*تاریخ:* {date}
+📞 رابطہ: 0300-XXXXXXX
+
+اللہ پاک آپ کو خوش رکھے 🤲`
+        };
+        let cart = [];
+        let currentCustomerForPayment = null;
+        let currentTransactionForWhatsapp = null;
+        let currentReceiptForEmail = null;
+
+        // Load dashboard data
+        function loadDashboardData() {
+            // Update today's date
+            document.getElementById('todayDate').textContent = new Date().toLocaleDateString('en-US', {
+                weekday: 'long',
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric'
+            });
+            
+            // Calculate stats
+            const today = new Date().toLocaleDateString();
+            const todayTransactions = transactions.filter(t => t.date === today);
+            const todayWhatsapp = whatsappHistory.filter(w => w.date === today);
+            
+            let creditTotal = 0;
+            let cashTotal = 0;
+            let salesTotal = 0;
+            
+            // Calculate customer balances
+            customers.forEach(customer => {
+                creditTotal += customer.balance || 0;
+            });
+            
+            todayTransactions.forEach(t => {
+                if (t.type === 'credit_sale') {
+                    // Credit sales
+                } else if (t.type === 'payment') {
+                    // Payments (not added to sales total)
+                } else {
+                    cashTotal += t.amount;
+                }
+                
+                if (t.type !== 'payment') {
+                    salesTotal += t.amount;
+                }
+            });
+            
+            // Update dashboard stats
+            document.getElementById('creditTotal').textContent = `Rs ${creditTotal.toFixed(2)}`;
+            document.getElementById('cashTotal').textContent = `Rs ${cashTotal.toFixed(2)}`;
+            document.getElementById('salesTotal').textContent = `Rs ${salesTotal.toFixed(2)}`;
+            document.getElementById('whatsappSent').textContent = todayWhatsapp.length;
+            document.getElementById('receiptsGenerated').textContent = todayTransactions.length;
+            
+            // Update recent transactions
+            const recentTransactions = transactions.slice(-10).reverse();
+            const transactionsTable = document.getElementById('recentTransactions').getElementsByTagName('tbody')[0];
+            transactionsTable.innerHTML = '';
+            
+            recentTransactions.forEach(t => {
+                const row = transactionsTable.insertRow();
+                let typeDisplay = '';
+                let typeColor = '';
+                let whatsappStatus = '-';
+                
+                if (t.type === 'credit_sale') {
+                    typeDisplay = 'Credit Sale';
+                    typeColor = '#e74c3c';
+                } else if (t.type === 'payment') {
+                    typeDisplay = 'Payment';
+                    typeColor = '#27ae60';
+                } else {
+                    typeDisplay = 'Cash Sale';
+                    typeColor = '#3498db';
+                }
+                
+                // Check if WhatsApp was sent
+                if (t.whatsappSent) {
+                    whatsappStatus = `<span class="whatsapp-status sent">Sent</span>`;
+                } else if (t.whatsappFailed) {
+                    whatsappStatus = `<span class="whatsapp-status failed">Failed</span>`;
+                }
+                
+                row.innerHTML = `
+                    <td>${t.receiptNumber || t.id.toString().slice(-4)}</td>
+                    <td>${t.customer || 'Walk-in'}</td>
+                    <td><span style="color: ${typeColor}">${typeDisplay}</span></td>
+                    <td>Rs ${t.amount.toFixed(2)}</td>
+                    <td>${whatsappStatus}</td>
+                    <td>${t.date} ${t.time}</td>
+                `;
+            });
+        }
+
+        // Professional Receipt Generation Functions
+        function generateProfessionalReceipt(transaction, type = 'sale') {
+            const receiptNumber = transaction.receiptNumber || `INV${Date.now().toString().slice(-6)}`;
+            const dateTime = `${transaction.date} ${transaction.time}`;
+            const customerName = transaction.customer || 'Walk-in Customer';
+            const paymentType = transaction.type === 'credit_sale' ? 'CREDIT' : 'CASH';
+            
+            let itemsHtml = '';
+            let subtotal = 0;
+            
+            if (transaction.items && transaction.items.length > 0) {
+                transaction.items.forEach(item => {
+                    const itemTotal = item.price * item.quantity;
+                    subtotal += itemTotal;
+                    
+                    itemsHtml += `
+                        <div class="receipt-item">
+                            <div class="receipt-item-name">${item.name}</div>
+                            <div class="receipt-item-qty">${item.quantity}</div>
+                            <div class="receipt-item-price">Rs ${item.price.toFixed(2)}</div>
+                            <div class="receipt-item-total">Rs ${itemTotal.toFixed(2)}</div>
+                        </div>
+                    `;
+                });
+            } else {
+                itemsHtml = `
+                    <div class="receipt-item">
+                        <div class="receipt-item-name">${transaction.productName || 'General Sale'}</div>
+                        <div class="receipt-item-qty">1</div>
+                        <div class="receipt-item-price">Rs ${transaction.amount.toFixed(2)}</div>
+                        <div class="receipt-item-total">Rs ${transaction.amount.toFixed(2)}</div>
+                    </div>
+                `;
+                subtotal = transaction.amount;
+            }
+            
+            // Generate barcode
+            const barcodeText = receiptNumber.replace(/[^0-9]/g, '');
+            
+            let receiptHtml = `
+                <div class="receipt-container" style="border: 1px solid #ddd;">
+                    <div class="receipt-header" style="background: ${receiptSettings.receiptHeaderColor}">
+                        ${receiptSettings.receiptLogo ? `<img src="${receiptSettings.receiptLogo}" alt="Shop Logo" style="max-height: 60px; margin-bottom: 10px;">` : ''}
+                        <h2>${receiptSettings.shopName}</h2>
+                        <p>${receiptSettings.shopAddress}</p>
+                        <p>Phone: ${receiptSettings.shopPhone} | Email: ${receiptSettings.shopEmail}</p>
+                        ${receiptSettings.shopTaxNumber ? `<p>NTN: ${receiptSettings.shopTaxNumber}</p>` : ''}
+                    </div>
+                    
+                    <div class="receipt-store-info">
+                        <p style="font-weight: bold; font-size: 14px;">${type === 'payment' ? 'PAYMENT RECEIPT' : 'SALES INVOICE'}</p>
+                        <p>Receipt No: <strong>${receiptNumber}</strong></p>
+                        <p>Date & Time: ${dateTime}</p>
+                    </div>
+                    
+                    <div class="receipt-details">
+                        <div class="receipt-row label">
+                            <span>Customer Name:</span>
+                            <span>${customerName}</span>
+                        </div>
+                        ${transaction.customerPhone ? `<div class="receipt-row">
+                            <span>Phone:</span>
+                            <span>${transaction.customerPhone}</span>
+                        </div>` : ''}
+                        <div class="receipt-row">
+                            <span>Payment Type:</span>
+                            <span>${paymentType}</span>
+                        </div>
+                        ${transaction.paymentMethod ? `<div class="receipt-row">
+                            <span>Payment Method:</span>
+                            <span>${transaction.paymentMethod.toUpperCase()}</span>
+                        </div>` : ''}
+                    </div>
+                    
+                    <div class="receipt-items">
+                        <div class="receipt-item-header">
+                            <div class="receipt-item-name">Description</div>
+                            <div class="receipt-item-qty">Qty</div>
+                            <div class="receipt-item-price">Price</div>
+                            <div class="receipt-item-total">Total</div>
+                        </div>
+                        ${itemsHtml}
+                    </div>
+                    
+                    <div class="receipt-totals">
+                        <div class="receipt-total-row">
+                            <span>Subtotal:</span>
+                            <span>Rs ${subtotal.toFixed(2)}</span>
+                        </div>
+            `;
+            
+            if (type === 'payment') {
+                receiptHtml += `
+                        <div class="receipt-total-row">
+                            <span>Previous Balance:</span>
+                            <span>Rs ${transaction.oldBalance.toFixed(2)}</span>
+                        </div>
+                        <div class="receipt-total-row">
+                            <span>Payment Received:</span>
+                            <span>Rs ${transaction.amount.toFixed(2)}</span>
+                        </div>
+                        <div class="receipt-total-row grand-total">
+                            <span>New Balance:</span>
+                            <span>Rs ${transaction.newBalance.toFixed(2)}</span>
+                        </div>
+                `;
+            } else if (transaction.type === 'credit_sale') {
+                receiptHtml += `
+                        <div class="receipt-total-row">
+                            <span>Previous Balance:</span>
+                            <span>Rs ${transaction.oldBalance.toFixed(2)}</span>
+                        </div>
+                        <div class="receipt-total-row">
+                            <span>New Purchase:</span>
+                            <span>Rs ${subtotal.toFixed(2)}</span>
+                        </div>
+                        <div class="receipt-total-row grand-total">
+                            <span>Total Balance Due:</span>
+                            <span>Rs ${(transaction.oldBalance + subtotal).toFixed(2)}</span>
+                        </div>
+                `;
+            } else {
+                receiptHtml += `
+                        <div class="receipt-total-row grand-total">
+                            <span>Grand Total:</span>
+                            <span>Rs ${subtotal.toFixed(2)}</span>
+                        </div>
+                `;
+            }
+            
+            receiptHtml += `
+                    </div>
+                    
+                    <div class="receipt-barcode">
+                        ${barcodeText}
+                    </div>
+                    
+                    <div class="receipt-footer">
+                        ${receiptSettings.receiptFooterText.replace(/\n/g, '<br>')}
+                    </div>
+                </div>
+            `;
+            
+            return receiptHtml;
+        }
+
+        // Receipt Settings Functions
+        function loadReceiptSettings() {
+            document.getElementById('shopName').value = receiptSettings.shopName;
+            document.getElementById('shopAddress').value = receiptSettings.shopAddress;
+            document.getElementById('shopPhone').value = receiptSettings.shopPhone;
+            document.getElementById('shopEmail').value = receiptSettings.shopEmail;
+            document.getElementById('shopTaxNumber').value = receiptSettings.shopTaxNumber;
+            document.getElementById('receiptHeaderColor').value = receiptSettings.receiptHeaderColor;
+            document.getElementById('receiptFooterText').value = receiptSettings.receiptFooterText;
+            document.getElementById('receiptLogo').value = receiptSettings.receiptLogo || '';
+        }
+
+        function saveReceiptSettings() {
+            receiptSettings.shopName = document.getElementById('shopName').value;
+            receiptSettings.shopAddress = document.getElementById('shopAddress').value;
+            receiptSettings.shopPhone = document.getElementById('shopPhone').value;
+            receiptSettings.shopEmail = document.getElementById('shopEmail').value;
+            receiptSettings.shopTaxNumber = document.getElementById('shopTaxNumber').value;
+            receiptSettings.receiptHeaderColor = document.getElementById('receiptHeaderColor').value;
+            receiptSettings.receiptFooterText = document.getElementById('receiptFooterText').value;
+            receiptSettings.receiptLogo = document.getElementById('receiptLogo').value;
+            
+            localStorage.setItem('ahmedeenReceiptSettings', JSON.stringify(receiptSettings));
+            updateReceiptPreview();
+            alert('Receipt settings saved successfully!');
+        }
+
+        function updateReceiptPreview() {
+            const sampleTransaction = {
+                receiptNumber: 'INV001234',
+                date: new Date().toLocaleDateString(),
+                time: new Date().toLocaleTimeString(),
+                customer: 'Sample Customer',
+                customerPhone: '03001234567',
+                type: 'cash',
+                amount: 2750.00,
+                oldBalance: 1500.00,
+                newBalance: 4250.00,
+                items: [
+                    { name: 'Islamic Book', quantity: 5, price: 120.00 },
+                    { name: 'Quran', quantity: 2, price: 200.00 },
+                    { name: 'Notebooks', quantity: 3, price: 50.00 }
+                ],
+                productName: 'Multiple Products'
+            };
+            
+            const receiptHtml = generateProfessionalReceipt(sampleTransaction);
+            document.getElementById('receiptPreview').innerHTML = receiptHtml;
+        }
+
+        function loadReceiptHistory() {
+            const receiptHistoryTable = document.getElementById('receiptHistoryTable').getElementsByTagName('tbody')[0];
+            receiptHistoryTable.innerHTML = '';
+            
+            const recentTransactions = transactions.slice(-20).reverse();
+            
+            recentTransactions.forEach(t => {
+                const row = receiptHistoryTable.insertRow();
+                let typeDisplay = '';
+                let typeColor = '';
+                
+                if (t.type === 'credit_sale') {
+                    typeDisplay = 'Credit Sale';
+                    typeColor = '#e74c3c';
+                } else if (t.type === 'payment') {
+                    typeDisplay = 'Payment';
+                    typeColor = '#27ae60';
+                } else {
+                    typeDisplay = 'Cash Sale';
+                    typeColor = '#3498db';
+                }
+                
+                row.innerHTML = `
+                    <td>${t.receiptNumber || t.id.toString().slice(-6)}</td>
+                    <td>${t.date} ${t.time}</td>
+                    <td>${t.customer || 'Walk-in'}</td>
+                    <td>Rs ${t.amount.toFixed(2)}</td>
+                    <td><span style="color: ${typeColor}">${typeDisplay}</span></td>
+                    <td>
+                        <button class="action-btn btn-primary" onclick="viewReceipt('${t.id}')">View</button>
+                        <button class="action-btn btn-warning" onclick="reprintReceipt('${t.id}')">Reprint</button>
+                    </td>
+                `;
+            });
+        }
+
+        function viewReceipt(transactionId) {
+            const transaction = transactions.find(t => t.id == transactionId);
+            if (!transaction) return;
+            
+            const receiptHtml = generateProfessionalReceipt(transaction, transaction.type === 'payment' ? 'payment' : 'sale');
+            document.getElementById('receiptContent').innerHTML = receiptHtml;
+            document.getElementById('receiptModal').style.display = 'flex';
+            currentTransactionForWhatsapp = transaction;
+            
+            // Update WhatsApp status section
+            if (transaction.whatsappSent) {
+                document.getElementById('whatsappStatusSection').innerHTML = '<div class="whatsapp-status sent">WhatsApp sent to customer successfully!</div>';
+                document.getElementById('resendWhatsappBtn').style.display = 'inline-block';
+            } else if (transaction.whatsappFailed) {
+                document.getElementById('whatsappStatusSection').innerHTML = '<div class="whatsapp-status failed">Failed to send WhatsApp. You can resend.</div>';
+                document.getElementById('resendWhatsappBtn').style.display = 'inline-block';
+            } else {
+                document.getElementById('whatsappStatusSection').innerHTML = '';
+                document.getElementById('resendWhatsappBtn').style.display = 'none';
+            }
+        }
+
+        function reprintReceipt(transactionId) {
+            const transaction = transactions.find(t => t.id == transactionId);
+            if (!transaction) return;
+            
+            const receiptHtml = generateProfessionalReceipt(transaction, transaction.type === 'payment' ? 'payment' : 'sale');
+            const printWindow = window.open('', '_blank');
+            printWindow.document.write(`
+                <html>
+                <head>
+                    <title>Reprint Receipt - ${transaction.receiptNumber || transaction.id}</title>
+                    <style>
+                        ${document.querySelector('style').textContent}
+                    </style>
+                    <link href="https://fonts.googleapis.com/css2?family=Libre+Barcode+128&display=swap" rel="stylesheet">
+                </head>
+                <body>
+                    ${receiptHtml}
+                    <script>
+                        window.onload = function() {
+                            window.print();
+                        };
+                    <\/script>
+                </body>
+                </html>
+            `);
+            printWindow.document.close();
+        }
+
+        // WhatsApp Functions
+        function sendWhatsAppMessage(phoneNumber, message, type, customerName, transactionId) {
+            return new Promise((resolve, reject) => {
+                // Format phone number for WhatsApp
+                let formattedNumber = phoneNumber.replace(/\D/g, '');
+                
+                // Ensure country code for Pakistan
+                if (!formattedNumber.startsWith('92') && formattedNumber.length === 10) {
+                    formattedNumber = '92' + formattedNumber;
+                }
+                
+                // Remove leading 0 if exists
+                if (formattedNumber.startsWith('0')) {
+                    formattedNumber = formattedNumber.substring(1);
+                }
+                
+                // Create WhatsApp Web URL
+                const whatsappUrl = `https://web.whatsapp.com/send?phone=${formattedNumber}&text=${encodeURIComponent(message)}`;
+                
+                // Open WhatsApp Web in new tab
+                const whatsappWindow = window.open(whatsappUrl, '_blank');
+                
+                // Record in history
+                const whatsappRecord = {
+                    id: Date.now(),
+                    date: new Date().toLocaleDateString(),
+                    time: new Date().toLocaleTimeString(),
+                    phone: phoneNumber,
+                    customer: customerName,
+                    type: type,
+                    message: message,
+                    status: 'pending',
+                    transactionId: transactionId,
+                    whatsappUrl: whatsappUrl
+                };
+                
+                whatsappHistory.push(whatsappRecord);
+                localStorage.setItem('ahmedeenWhatsappHistory', JSON.stringify(whatsappHistory));
+                
+                // Auto-close tab after 5 seconds (optional)
+                setTimeout(() => {
+                    if (whatsappWindow && !whatsappWindow.closed) {
+                        // whatsappWindow.close();
+                    }
+                }, 5000);
+                
+                resolve(whatsappRecord);
+            });
+        }
+
+        function loadWhatsappSettings() {
+            document.getElementById('whatsappBusinessPhone').value = whatsappSettings.businessPhone || '';
+            document.getElementById('whatsappBusinessName').value = whatsappSettings.businessName || '';
+            document.getElementById('whatsappApiKey').value = whatsappSettings.apiKey || '';
+            document.getElementById('creditSaleWhatsappTemplate').value = whatsappSettings.creditSaleTemplate;
+            document.getElementById('paymentWhatsappTemplate').value = whatsappSettings.paymentTemplate;
+            
+            updateWhatsappPreviews();
+        }
+
+        function saveWhatsappSettings() {
+            whatsappSettings.businessPhone = document.getElementById('whatsappBusinessPhone').value;
+            whatsappSettings.businessName = document.getElementById('whatsappBusinessName').value;
+            whatsappSettings.apiKey = document.getElementById('whatsappApiKey').value;
+            whatsappSettings.creditSaleTemplate = document.getElementById('creditSaleWhatsappTemplate').value;
+            whatsappSettings.paymentTemplate = document.getElementById('paymentWhatsappTemplate').value;
+            
+            localStorage.setItem('ahmedeenWhatsappSettings', JSON.stringify(whatsappSettings));
+            alert('WhatsApp settings saved successfully!');
+            updateWhatsappPreviews();
+        }
+
+        function updateWhatsappPreviews() {
+            // Credit sale WhatsApp preview
+            const creditSaleTemplate = document.getElementById('creditSaleWhatsappTemplate').value;
+            const creditPreview = creditSaleTemplate
+                .replace(/{customer_name}/g, 'علی احمد')
+                .replace(/{new_bill}/g, '1500.00')
+                .replace(/{old_balance}/g, '2000.00')
+                .replace(/{total_balance}/g, '3500.00')
+                .replace(/{date}/g, new Date().toLocaleDateString());
+            
+            document.getElementById('creditSaleWhatsappPreview').textContent = creditPreview;
+            
+            // Payment WhatsApp preview
+            const paymentTemplate = document.getElementById('paymentWhatsappTemplate').value;
+            const paymentPreview = paymentTemplate
+                .replace(/{customer_name}/g, 'علی احمد')
+                .replace(/{payment_amount}/g, '1000.00')
+                .replace(/{old_balance}/g, '3500.00')
+                .replace(/{new_balance}/g, '2500.00')
+                .replace(/{date}/g, new Date().toLocaleDateString());
+            
+            document.getElementById('paymentWhatsappPreview').textContent = paymentPreview;
+        }
+
+        function loadWhatsappHistory() {
+            const whatsappHistoryTable = document.getElementById('whatsappHistoryTable').getElementsByTagName('tbody')[0];
+            whatsappHistoryTable.innerHTML = '';
+            
+            const recentWhatsapp = whatsappHistory.slice(-20).reverse();
+            
+            recentWhatsapp.forEach(whatsapp => {
+                const row = whatsappHistoryTable.insertRow();
+                let statusClass = '';
+                let statusText = '';
+                
+                if (whatsapp.status === 'sent') {
+                    statusClass = 'sent';
+                    statusText = 'Sent';
+                } else if (whatsapp.status === 'failed') {
+                    statusClass = 'failed';
+                    statusText = 'Failed';
+                } else {
+                    statusClass = 'pending';
+                    statusText = 'Pending';
+                }
+                
+                row.innerHTML = `
+                    <td>${whatsapp.date} ${whatsapp.time}</td>
+                    <td>${whatsapp.customer || 'N/A'}</td>
+                    <td>${whatsapp.phone}</td>
+                    <td>${whatsapp.type}</td>
+                    <td><span class="whatsapp-status ${statusClass}">${statusText}</span></td>
+                    <td>
+                        <button class="action-btn btn-info" onclick="viewWhatsappDetails(${whatsapp.id})">View</button>
+                        <button class="action-btn btn-primary" onclick="resendWhatsapp(${whatsapp.id})">Resend</button>
+                        <button class="action-btn btn-whatsapp" onclick="openWhatsappChat(${whatsapp.id})">
+                            <i class="fab fa-whatsapp"></i> Open
+                        </button>
+                    </td>
+                `;
+            });
+        }
+
+        function viewWhatsappDetails(whatsappId) {
+            const whatsapp = whatsappHistory.find(w => w.id === whatsappId);
+            if (!whatsapp) return;
+            
+            alert(`WhatsApp Details:\n\nDate: ${whatsapp.date} ${whatsapp.time}\nTo: ${whatsapp.phone}\nCustomer: ${whatsapp.customer}\nType: ${whatsapp.type}\nStatus: ${whatsapp.status}\n\nMessage:\n${whatsapp.message}`);
+        }
+
+        function resendWhatsapp(whatsappId) {
+            const whatsapp = whatsappHistory.find(w => w.id === whatsappId);
+            if (!whatsapp) return;
+            
+            sendWhatsAppMessage(whatsapp.phone, whatsapp.message, whatsapp.type, whatsapp.customer, whatsapp.transactionId)
+                .then(() => {
+                    alert('WhatsApp message opened for resending!');
+                    loadWhatsappHistory();
+                    loadDashboardData();
+                })
+                .catch(() => {
+                    alert('Failed to open WhatsApp. Please check phone number.');
+                });
+        }
+
+        function openWhatsappChat(whatsappId) {
+            const whatsapp = whatsappHistory.find(w => w.id === whatsappId);
+            if (!whatsapp) return;
+            
+            // Open WhatsApp chat directly
+            const phone = whatsapp.phone.replace(/\D/g, '');
+            let formattedNumber = phone;
+            
+            if (!formattedNumber.startsWith('92') && formattedNumber.length === 10) {
+                formattedNumber = '92' + formattedNumber;
+            }
+            
+            if (formattedNumber.startsWith('0')) {
+                formattedNumber = formattedNumber.substring(1);
+            }
+            
+            const whatsappUrl = `https://web.whatsapp.com/send?phone=${formattedNumber}`;
+            window.open(whatsappUrl, '_blank');
+        }
+
+        // WhatsApp Event Listeners
+        document.getElementById('saveWhatsappSettingsBtn').addEventListener('click', saveWhatsappSettings);
+        document.getElementById('saveWhatsappTemplatesBtn').addEventListener('click', saveWhatsappSettings);
+        
+        document.getElementById('creditSaleWhatsappTemplate').addEventListener('input', updateWhatsappPreviews);
+        document.getElementById('paymentWhatsappTemplate').addEventListener('input', updateWhatsappPreviews);
+        
+        document.getElementById('testWhatsappBtn').addEventListener('click', function() {
+            const testPhone = document.getElementById('testWhatsappNumber').value;
+            if (!testPhone) {
+                alert('Please enter a test WhatsApp number.');
+                return;
+            }
+            
+            const testMessage = `📚 *Ahmedeen Book Store Test Message*
+-------------------------
+This is a test message from Ahmedeen Book Store system.
+
+*Date:* ${new Date().toLocaleDateString()}
+*Time:* ${new Date().toLocaleTimeString()}
+
+If you received this, WhatsApp integration is working!
+
+📞 Contact: 0300-XXXXXXX
+اللہ پاک آپ کو خوش رکھے 🤲`;
+            
+            sendWhatsAppMessage(testPhone, testMessage, 'test', 'Test Customer', null)
+                .then(() => {
+                    alert('WhatsApp Web opened with test message! Please send it manually.');
+                    loadWhatsappHistory();
+                    loadDashboardData();
+                })
+                .catch(() => {
+                    alert('Failed to open WhatsApp. Please check phone number.');
+                });
+        });
+
+        document.getElementById('openWhatsappWebBtn').addEventListener('click', function() {
+            const businessPhone = document.getElementById('whatsappBusinessPhone').value || '923001234567';
+            let formattedNumber = businessPhone.replace(/\D/g, '');
+            
+            if (!formattedNumber.startsWith('92') && formattedNumber.length === 10) {
+                formattedNumber = '92' + formattedNumber;
+            }
+            
+            if (formattedNumber.startsWith('0')) {
+                formattedNumber = formattedNumber.substring(1);
+            }
+            
+            const whatsappUrl = `https://web.whatsapp.com`;
+            window.open(whatsappUrl, '_blank');
+        });
+
+        // Receipt Settings Event Listeners
+        document.getElementById('updateReceiptPreviewBtn').addEventListener('click', updateReceiptPreview);
+        document.getElementById('saveReceiptSettingsBtn').addEventListener('click', saveReceiptSettings);
+
+        // Preview Receipt Button
+        document.getElementById('previewReceiptBtn').addEventListener('click', function() {
+            if (cart.length === 0) {
+                alert('Cart is empty. Add products first.');
+                return;
+            }
+            
+            const previewTransaction = {
+                id: Date.now(),
+                receiptNumber: 'PREVIEW001',
+                date: new Date().toLocaleDateString(),
+                time: new Date().toLocaleTimeString(),
+                customer: 'Preview Customer',
+                type: 'cash',
+                amount: parseFloat(document.getElementById('cartTotal').textContent),
+                items: [...cart],
+                productName: cart.length === 1 ? cart[0].name : 'Multiple Products'
+            };
+            
+            const receiptHtml = generateProfessionalReceipt(previewTransaction);
+            
+            // Show receipt in modal
+            document.getElementById('receiptContent').innerHTML = receiptHtml;
+            document.getElementById('receiptModal').style.display = 'flex';
+            
+            // Hide WhatsApp and save buttons for preview
+            document.getElementById('whatsappStatusSection').innerHTML = '';
+            document.getElementById('resendWhatsappBtn').style.display = 'none';
+            document.getElementById('saveReceiptBtn').style.display = 'none';
+            document.getElementById('sendWhatsappBtn').style.display = 'none';
+            document.getElementById('emailReceiptBtn').style.display = 'none';
+            
+            // Change modal title
+            document.querySelector('#receiptModal .modal-header h2').textContent = 'Receipt Preview';
+        });
+
+        // Add product form
+        document.getElementById('addProductForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const product = {
+                id: Date.now(),
+                code: document.getElementById('productCode').value,
+                name: document.getElementById('productName').value,
+                scalePrice: parseFloat(document.getElementById('scalePrice').value),
+                costPrice: parseFloat(document.getElementById('costPrice').value),
+                quantity: parseInt(document.getElementById('quantity').value),
+                category: document.getElementById('category').value,
+                dateAdded: new Date().toLocaleDateString()
+            };
+            
+            products.push(product);
+            localStorage.setItem('ahmedeenProducts', JSON.stringify(products));
+            
+            // Reset form
+            this.reset();
+            
+            // Reload products table
+            loadProductsTable();
+            
+            alert('Product added successfully!');
+        });
+
+        // Load products table
+        function loadProductsTable() {
+            const productsTable = document.getElementById('productsTable').getElementsByTagName('tbody')[0];
+            productsTable.innerHTML = '';
+            
+            products.forEach(product => {
+                const row = productsTable.insertRow();
+                row.innerHTML = `
+                    <td>${product.code}</td>
+                    <td>${product.name}</td>
+                    <td>${product.quantity}</td>
+                    <td>Rs ${product.costPrice.toFixed(2)}</td>
+                    <td>Rs ${product.scalePrice.toFixed(2)}</td>
+                    <td>
+                        <button class="action-btn btn-danger" onclick="deleteProduct(${product.id})">Delete</button>
+                    </td>
+                `;
+            });
+        }
+
+        // Delete product
+        function deleteProduct(id) {
+            if (confirm('Are you sure you want to delete this product?')) {
+                products = products.filter(p => p.id !== id);
+                localStorage.setItem('ahmedeenProducts', JSON.stringify(products));
+                loadProductsTable();
+            }
+        }
+
+        // Search products
+        document.getElementById('searchProductBtn').addEventListener('click', searchProducts);
+        document.getElementById('searchProductInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                searchProducts();
+            }
+        });
+
+        function searchProducts() {
+            const query = document.getElementById('searchProductInput').value.toLowerCase();
+            const resultsContainer = document.getElementById('searchResults');
+            
+            if (!query) {
+                resultsContainer.innerHTML = '<p>Please enter a search term.</p>';
+                return;
+            }
+            
+            const filteredProducts = products.filter(p => 
+                p.name.toLowerCase().includes(query) || 
+                p.code.toLowerCase().includes(query)
+            );
+            
+            if (filteredProducts.length === 0) {
+                resultsContainer.innerHTML = '<p>No products found.</p>';
+                return;
+            }
+            
+            let html = '<h3>Search Results</h3><div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 15px; margin-top: 15px;">';
+            
+            filteredProducts.forEach(product => {
+                html += `
+                    <div style="background: white; padding: 15px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1);">
+                        <h4>${product.name} (${product.code})</h4>
+                        <p>Stock: ${product.quantity}</p>
+                        <p>Cost Price: Rs ${product.costPrice.toFixed(2)}</p>
+                        <p>Selling Price: Rs ${product.scalePrice.toFixed(2)}</p>
+                        <div style="display: flex; margin-top: 10px;">
+                            <input type="number" id="qty-${product.id}" min="1" max="${product.quantity}" value="1" style="padding: 8px; width: 60px; margin-right: 10px;">
+                            <button class="btn btn-primary" onclick="addToCart(${product.id})">Add to Cart</button>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            html += '</div>';
+            resultsContainer.innerHTML = html;
+        }
+
+        // Cart functionality
+        function addToCart(productId) {
+            const product = products.find(p => p.id === productId);
+            if (!product) return;
+            
+            const qtyInput = document.getElementById(`qty-${productId}`);
+            const quantity = parseInt(qtyInput.value) || 1;
+            
+            if (quantity > product.quantity) {
+                alert(`Only ${product.quantity} items available in stock.`);
+                return;
+            }
+            
+            // Check if product already in cart
+            const existingItem = cart.find(item => item.id === productId);
+            
+            if (existingItem) {
+                existingItem.quantity += quantity;
+            } else {
+                cart.push({
+                    id: productId,
+                    code: product.code,
+                    name: product.name,
+                    price: product.scalePrice,
+                    quantity: quantity
+                });
+            }
+            
+            updateCartDisplay();
+            document.getElementById('cartSection').style.display = 'block';
+        }
+
+        function updateCartDisplay() {
+            const cartTable = document.getElementById('cartTable').getElementsByTagName('tbody')[0];
+            cartTable.innerHTML = '';
+            
+            let total = 0;
+            
+            cart.forEach(item => {
+                const row = cartTable.insertRow();
+                const itemTotal = item.price * item.quantity;
+                total += itemTotal;
+                
+                row.innerHTML = `
+                    <td>${item.name} (${item.code})</td>
+                    <td>${item.quantity}</td>
+                    <td>Rs ${item.price.toFixed(2)}</td>
+                    <td>Rs ${itemTotal.toFixed(2)}</td>
+                    <td><button class="action-btn btn-danger" onclick="removeFromCart(${item.id})">Remove</button></td>
+                `;
+            });
+            
+            document.getElementById('cartTotal').textContent = total.toFixed(2);
+        }
+
+        function removeFromCart(productId) {
+            cart = cart.filter(item => item.id !== productId);
+            updateCartDisplay();
+            
+            if (cart.length === 0) {
+                document.getElementById('cartSection').style.display = 'none';
+            }
+        }
+
+        // Checkout functionality
+        document.getElementById('checkoutBtn').addEventListener('click', function() {
+            if (cart.length === 0) {
+                alert('Cart is empty. Add products first.');
+                return;
+            }
+            
+            generateReceipt('cash', null);
+        });
+
+        document.getElementById('creditCheckoutBtn').addEventListener('click', function() {
+            if (cart.length === 0) {
+                alert('Cart is empty. Add products first.');
+                return;
+            }
+            
+            if (customers.length === 0) {
+                alert('No customers found. Please add a customer first.');
+                document.querySelector('.nav-item[data-section="customerCredit"]').click();
+                return;
+            }
+            
+            // Show customer selection for credit sale
+            let html = '<h3>Select Customer for Credit Sale</h3><select id="creditCustomerSelect" class="form-control" style="margin-bottom: 15px;">';
+            customers.forEach(customer => {
+                html += `<option value="${customer.id}">${customer.name} - ${customer.phone} (Balance: Rs ${(customer.balance || 0).toFixed(2)})</option>`;
+            });
+            html += '</select><button class="btn btn-success" onclick="processCreditSale()">Process Credit Sale</button>';
+            
+            document.getElementById('searchResults').innerHTML = html;
+            
+            // Show WhatsApp toggle
+            document.getElementById('whatsappToggleSection').style.display = 'block';
+        });
+
+        function processCreditSale() {
+            const customerSelect = document.getElementById('creditCustomerSelect');
+            if (!customerSelect) return;
+            
+            const selectedCustomerId = parseInt(customerSelect.value);
+            const customer = customers.find(c => c.id === selectedCustomerId);
+            
+            if (customer) {
+                generateReceipt('credit_sale', customer);
+            }
+        }
+
+        async function generateReceipt(type, customer) {
+            let customerName = 'Walk-in Customer';
+            let customerId = null;
+            let customerPhone = null;
+            let customerEmail = null;
+            let oldBalance = 0;
+            
+            if (type === 'credit_sale' && customer) {
+                customerName = customer.name;
+                customerId = customer.id;
+                customerPhone = customer.phone;
+                customerEmail = customer.email;
+                oldBalance = customer.balance || 0;
+            }
+            
+            // Generate receipt number
+            const receiptNumber = `INV${Date.now().toString().slice(-6)}`;
+            
+            let total = 0;
+            
+            // Calculate total and update stock
+            cart.forEach(item => {
+                const itemTotal = item.price * item.quantity;
+                total += itemTotal;
+                
+                // Update product stock
+                const productIndex = products.findIndex(p => p.id === item.id);
+                if (productIndex !== -1) {
+                    products[productIndex].quantity -= item.quantity;
+                }
+            });
+            
+            localStorage.setItem('ahmedeenProducts', JSON.stringify(products));
+            
+            // Store transaction
+            const transaction = {
+                id: Date.now(),
+                receiptNumber: receiptNumber,
+                type: type,
+                customer: customerName,
+                customerId: customerId,
+                customerPhone: customerPhone,
+                customerEmail: customerEmail,
+                productName: cart.length === 1 ? cart[0].name : 'Multiple Products',
+                amount: total,
+                oldBalance: oldBalance,
+                newBalance: type === 'credit_sale' ? oldBalance + total : 0,
+                date: new Date().toLocaleDateString(),
+                time: new Date().toLocaleTimeString(),
+                items: [...cart],
+                whatsappSent: false,
+                whatsappFailed: false
+            };
+            
+            transactions.push(transaction);
+            localStorage.setItem('ahmedeenTransactions', JSON.stringify(transactions));
+            
+            // Update customer credit if credit sale
+            if (type === 'credit_sale' && customerId) {
+                const customerIndex = customers.findIndex(c => c.id === customerId);
+                if (customerIndex !== -1) {
+                    if (!customers[customerIndex].transactions) {
+                        customers[customerIndex].transactions = [];
+                    }
+                    
+                    customers[customerIndex].transactions.push({
+                        id: Date.now(),
+                        date: new Date().toLocaleDateString(),
+                        time: new Date().toLocaleTimeString(),
+                        type: 'credit_sale',
+                        amount: total,
+                        items: [...cart],
+                        oldBalance: oldBalance,
+                        newBalance: oldBalance + total,
+                        receiptNumber: receiptNumber
+                    });
+                    
+                    customers[customerIndex].balance = oldBalance + total;
+                    localStorage.setItem('ahmedeenCustomers', JSON.stringify(customers));
+                    
+                    // Send WhatsApp notification for credit sale
+                    const sendWhatsapp = document.getElementById('sendWhatsappCheckbox').checked;
+                    if (sendWhatsapp && customerPhone) {
+                        const whatsappMessage = whatsappSettings.creditSaleTemplate
+                            .replace(/{customer_name}/g, customerName)
+                            .replace(/{new_bill}/g, total.toFixed(2))
+                            .replace(/{old_balance}/g, oldBalance.toFixed(2))
+                            .replace(/{total_balance}/g, (oldBalance + total).toFixed(2))
+                            .replace(/{date}/g, new Date().toLocaleDateString());
+                        
+                        try {
+                            await sendWhatsAppMessage(customerPhone, whatsappMessage, 'credit_sale', customerName, transaction.id);
+                            transaction.whatsappSent = true;
+                            document.getElementById('whatsappStatusSection').innerHTML = '<div class="whatsapp-status sent">WhatsApp opened for sending!</div>';
+                            document.getElementById('resendWhatsappBtn').style.display = 'inline-block';
+                        } catch (error) {
+                            transaction.whatsappFailed = true;
+                            document.getElementById('whatsappStatusSection').innerHTML = '<div class="whatsapp-status failed">Failed to open WhatsApp. You can resend.</div>';
+                            document.getElementById('resendWhatsappBtn').style.display = 'inline-block';
+                        }
+                        
+                        // Update transaction with WhatsApp status
+                        const transactionIndex = transactions.findIndex(t => t.id === transaction.id);
+                        if (transactionIndex !== -1) {
+                            transactions[transactionIndex] = transaction;
+                            localStorage.setItem('ahmedeenTransactions', JSON.stringify(transactions));
+                        }
+                    }
+                }
+            }
+            
+            // Generate professional receipt
+            const receiptHtml = generateProfessionalReceipt(transaction);
+            document.getElementById('receiptContent').innerHTML = receiptHtml;
+            document.getElementById('receiptModal').style.display = 'flex';
+            
+            // Show all buttons
+            document.getElementById('saveReceiptBtn').style.display = 'inline-block';
+            document.getElementById('sendWhatsappBtn').style.display = 'inline-block';
+            document.getElementById('emailReceiptBtn').style.display = 'inline-block';
+            document.querySelector('#receiptModal .modal-header h2').textContent = 'Sales Receipt';
+            
+            // Store current transaction for WhatsApp resend and email
+            currentTransactionForWhatsapp = transaction;
+            currentReceiptForEmail = transaction;
+            
+            // Clear cart
+            cart = [];
+            document.getElementById('cartSection').style.display = 'none';
+            document.getElementById('searchResults').innerHTML = '';
+            document.getElementById('whatsappToggleSection').style.display = 'none';
+            
+            // Update dashboard
+            loadDashboardData();
+            loadWhatsappHistory();
+            loadReceiptHistory();
+        }
+
+        // Receipt modal controls
+        document.getElementById('closeReceiptModal').addEventListener('click', function() {
+            document.getElementById('receiptModal').style.display = 'none';
+            currentTransactionForWhatsapp = null;
+            currentReceiptForEmail = null;
+        });
+
+        document.getElementById('printReceiptBtn').addEventListener('click', function() {
+            const receiptContent = document.getElementById('receiptContent').innerHTML;
+            const printWindow = window.open('', '_blank');
+            printWindow.document.write(`
+                <html>
+                <head>
+                    <title>Print Receipt</title>
+                    <style>
+                        ${document.querySelector('style').textContent}
+                    </style>
+                    <link href="https://fonts.googleapis.com/css2?family=Libre+Barcode+128&display=swap" rel="stylesheet">
+                </head>
+                <body>
+                    ${receiptContent}
+                    <script>
+                        window.onload = function() {
+                            window.print();
+                            setTimeout(function() {
+                                window.close();
+                            }, 500);
+                        };
+                    <\/script>
+                </body>
+                </html>
+            `);
+            printWindow.document.close();
+        });
+
+        document.getElementById('saveReceiptBtn').addEventListener('click', function() {
+            alert('Transaction saved successfully!');
+            document.getElementById('receiptModal').style.display = 'none';
+            currentTransactionForWhatsapp = null;
+            currentReceiptForEmail = null;
+        });
+
+        document.getElementById('downloadReceiptBtn').addEventListener('click', function() {
+            const element = document.querySelector('#receiptContent .receipt-container');
+            
+            html2canvas(element).then(canvas => {
+                const { jsPDF } = window.jspdf;
+                const imgData = canvas.toDataURL('image/png');
+                const pdf = new jsPDF('p', 'mm', 'a4');
+                const imgWidth = 190;
+                const imgHeight = canvas.height * imgWidth / canvas.width;
+                
+                pdf.addImage(imgData, 'PNG', 10, 10, imgWidth, imgHeight);
+                
+                // Add receipt number to filename
+                const receiptNumber = currentReceiptForEmail ? currentReceiptForEmail.receiptNumber : 'Receipt';
+                pdf.save(`${receiptNumber}_${Date.now()}.pdf`);
+            });
+        });
+
+        // Send WhatsApp Button Event
+        document.getElementById('sendWhatsappBtn').addEventListener('click', async function() {
+            if (!currentReceiptForEmail) {
+                alert('No receipt available to send via WhatsApp.');
+                return;
+            }
+            
+            // Ask for WhatsApp number
+            const whatsappNumber = prompt('Enter customer WhatsApp number:', 
+                                         currentReceiptForEmail.customerPhone || '');
+            
+            if (!whatsappNumber) return;
+            
+            // Generate WhatsApp message
+            const message = `📚 *${receiptSettings.shopName}*
+-------------------------
+*رسید نمبر:* ${currentReceiptForEmail.receiptNumber}
+*تاریخ:* ${currentReceiptForEmail.date} ${currentReceiptForEmail.time}
+*گاہک:* ${currentReceiptForEmail.customer}
+*مقدار:* Rs ${currentReceiptForEmail.amount.toFixed(2)}
+*قسم:* ${currentReceiptForEmail.type === 'credit_sale' ? 'ادھار' : 'نقد'}
+-------------------------
+${receiptSettings.shopPhone ? `📞 ${receiptSettings.shopPhone}` : ''}
+${receiptSettings.shopAddress ? `📍 ${receiptSettings.shopAddress}` : ''}
+
+اللہ پاک آپ کو خوش رکھے 🤲`;
+            
+            // Send via WhatsApp
+            try {
+                await sendWhatsAppMessage(whatsappNumber, message, 'receipt', currentReceiptForEmail.customer, currentReceiptForEmail.id);
+                document.getElementById('whatsappStatusSection').innerHTML = 
+                    '<div class="whatsapp-status sent">WhatsApp opened for sending!</div>';
+                alert('WhatsApp Web opened! Please send the message manually.');
+            } catch (error) {
+                document.getElementById('whatsappStatusSection').innerHTML = 
+                    '<div class="whatsapp-status failed">Failed to open WhatsApp.</div>';
+                alert('Failed to open WhatsApp. Please check phone number.');
+            }
+        });
+
+        // Resend WhatsApp Button Event
+        document.getElementById('resendWhatsappBtn').addEventListener('click', async function() {
+            if (!currentTransactionForWhatsapp) return;
+            
+            // Find WhatsApp history for this transaction
+            const whatsappRecord = whatsappHistory.find(w => w.transactionId === currentTransactionForWhatsapp.id);
+            
+            if (!whatsappRecord) {
+                alert('No WhatsApp record found for this transaction.');
+                return;
+            }
+            
+            try {
+                await sendWhatsAppMessage(whatsappRecord.phone, whatsappRecord.message, whatsappRecord.type, whatsappRecord.customer, whatsappRecord.transactionId);
+                alert('WhatsApp Web opened for resending!');
+            } catch (error) {
+                alert('Failed to open WhatsApp. Please check phone number.');
+            }
+        });
+
+        // Customer management
+        document.getElementById('addCustomerBtn').addEventListener('click', function() {
+            document.getElementById('customerModalTitle').textContent = 'Add New Customer';
+            document.getElementById('customerForm').reset();
+            document.getElementById('customerId').value = '';
+            document.getElementById('initialBalance').value = '0';
+            document.getElementById('customerModal').style.display = 'flex';
+        });
+
+        document.getElementById('closeCustomerModal').addEventListener('click', function() {
+            document.getElementById('customerModal').style.display = 'none';
+        });
+
+        document.getElementById('customerForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const customerId = document.getElementById('customerId').value;
+            const initialBalance = parseFloat(document.getElementById('initialBalance').value) || 0;
+            
+            const customerData = {
+                name: document.getElementById('customerName').value,
+                phone: document.getElementById('customerPhone').value,
+                address: document.getElementById('customerAddress').value,
+                email: document.getElementById('customerEmail').value,
+                balance: initialBalance,
+                transactions: []
+            };
+            
+            if (customerId) {
+                // Update existing customer
+                const index = customers.findIndex(c => c.id === parseInt(customerId));
+                if (index !== -1) {
+                    customerData.id = parseInt(customerId);
+                    customerData.balance = customers[index].balance;
+                    customerData.transactions = customers[index].transactions;
+                    customers[index] = customerData;
+                }
+            } else {
+                // Add new customer
+                customerData.id = Date.now();
+                customers.push(customerData);
+                
+                // If initial balance > 0, add as transaction
+                if (initialBalance > 0) {
+                    customerData.transactions.push({
+                        id: Date.now(),
+                        date: new Date().toLocaleDateString(),
+                        time: new Date().toLocaleTimeString(),
+                        type: 'opening_balance',
+                        amount: initialBalance,
+                        balance: initialBalance
+                    });
+                }
+            }
+            
+            localStorage.setItem('ahmedeenCustomers', JSON.stringify(customers));
+            document.getElementById('customerModal').style.display = 'none';
+            loadCustomersTable();
+            
+            alert('Customer saved successfully!');
+        });
+
+        function loadCustomersTable() {
+            const customersTable = document.getElementById('customersTable').getElementsByTagName('tbody')[0];
+            customersTable.innerHTML = '';
+            
+            customers.forEach(customer => {
+                const row = customersTable.insertRow();
+                row.innerHTML = `
+                    <td>${customer.id.toString().slice(-4)}</td>
+                    <td>${customer.name}</td>
+                    <td>${customer.phone}</td>
+                    <td>${customer.address || 'N/A'}</td>
+                    <td>Rs ${(customer.balance || 0).toFixed(2)}</td>
+                    <td>
+                        <button class="action-btn btn-primary" onclick="viewCustomerDetails(${customer.id})">View</button>
+                        <button class="action-btn btn-warning" onclick="receivePayment(${customer.id})">Receive Payment</button>
+                        <button class="action-btn btn-success" onclick="editCustomer(${customer.id})">Edit</button>
+                        <button class="action-btn btn-danger" onclick="deleteCustomer(${customer.id})">Delete</button>
+                    </td>
+                `;
+            });
+        }
+
+        function viewCustomerDetails(id) {
+            const customer = customers.find(c => c.id === id);
+            if (!customer) return;
+            
+            let html = `
+                <h3>Customer Details</h3>
+                <div class="balance-info">
+                    <h4>${customer.name}</h4>
+                    <p>Phone: ${customer.phone}</p>
+                    <p>Email: ${customer.email || 'N/A'}</p>
+                    <p>Address: ${customer.address || 'N/A'}</p>
+                    <p class="balance-amount">Current Balance: Rs ${(customer.balance || 0).toFixed(2)}</p>
+                </div>
+            `;
+            
+            if (customer.transactions && customer.transactions.length > 0) {
+                html += `<h4 style="margin-top: 20px;">Transaction History</h4>
+                <table style="width: 100%; margin-top: 10px; border-collapse: collapse;">
+                    <thead>
+                        <tr>
+                            <th style="border: 1px solid #ddd; padding: 8px;">Date</th>
+                            <th style="border: 1px solid #ddd; padding: 8px;">Type</th>
+                            <th style="border: 1px solid #ddd; padding: 8px;">Receipt No</th>
+                            <th style="border: 1px solid #ddd; padding: 8px;">Amount</th>
+                            <th style="border: 1px solid #ddd; padding: 8px;">Balance</th>
+                        </tr>
+                    </thead>
+                    <tbody>`;
+                
+                let runningBalance = 0;
+                customer.transactions.forEach(t => {
+                    if (t.type === 'credit_sale' || t.type === 'opening_balance') {
+                        runningBalance += t.amount;
+                    } else if (t.type === 'payment') {
+                        runningBalance -= t.amount;
+                    }
+                    
+                    let typeDisplay = '';
+                    let amountColor = '';
+                    
+                    if (t.type === 'credit_sale') {
+                        typeDisplay = 'Credit Sale';
+                        amountColor = '#e74c3c';
+                    } else if (t.type === 'payment') {
+                        typeDisplay = 'Payment';
+                        amountColor = '#27ae60';
+                    } else if (t.type === 'opening_balance') {
+                        typeDisplay = 'Opening Balance';
+                        amountColor = '#3498db';
+                    }
+                    
+                    html += `
+                        <tr>
+                            <td style="border: 1px solid #ddd; padding: 8px;">${t.date} ${t.time || ''}</td>
+                            <td style="border: 1px solid #ddd; padding: 8px;">${typeDisplay}</td>
+                            <td style="border: 1px solid #ddd; padding: 8px;">${t.receiptNumber || '-'}</td>
+                            <td style="border: 1px solid #ddd; padding: 8px; color: ${amountColor}">Rs ${t.amount.toFixed(2)}</td>
+                            <td style="border: 1px solid #ddd; padding: 8px;">Rs ${runningBalance.toFixed(2)}</td>
+                        </tr>
+                    `;
+                });
+                
+                html += `</tbody></table>`;
+            } else {
+                html += '<p>No transaction history.</p>';
+            }
+            
+            html += `<div style="margin-top: 20px;">
+                <button class="btn btn-success" onclick="receivePayment(${customer.id})">Receive Payment</button>
+                <button class="btn btn-primary" onclick="printCustomerStatement(${customer.id})">Print Statement</button>
+            </div>`;
+            
+            document.getElementById('customerPaymentResults').innerHTML = html;
+            document.querySelector('.nav-item[data-section="customerPayments"]').click();
+        }
+
+        function editCustomer(id) {
+            const customer = customers.find(c => c.id === id);
+            if (!customer) return;
+            
+            document.getElementById('customerModalTitle').textContent = 'Edit Customer';
+            document.getElementById('customerId').value = customer.id;
+            document.getElementById('customerName').value = customer.name;
+            document.getElementById('customerPhone').value = customer.phone;
+            document.getElementById('customerAddress').value = customer.address || '';
+            document.getElementById('customerEmail').value = customer.email || '';
+            document.getElementById('initialBalance').value = '0';
+            document.getElementById('customerModal').style.display = 'flex';
+        }
+
+        function deleteCustomer(id) {
+            if (confirm('Are you sure you want to delete this customer? All transaction history will be lost.')) {
+                customers = customers.filter(c => c.id !== id);
+                localStorage.setItem('ahmedeenCustomers', JSON.stringify(customers));
+                loadCustomersTable();
+            }
+        }
+
+        // Search customer for payment
+        document.getElementById('searchCustomerPaymentBtn').addEventListener('click', searchCustomerForPayment);
+        document.getElementById('searchCustomerPayment').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                searchCustomerForPayment();
+            }
+        });
+
+        function searchCustomerForPayment() {
+            const query = document.getElementById('searchCustomerPayment').value.toLowerCase();
+            const resultsContainer = document.getElementById('customerPaymentResults');
+            
+            if (!query) {
+                resultsContainer.innerHTML = '<p>Please enter customer name or phone to search.</p>';
+                return;
+            }
+            
+            const filteredCustomers = customers.filter(c => 
+                c.name.toLowerCase().includes(query) || 
+                c.phone.includes(query)
+            );
+            
+            if (filteredCustomers.length === 0) {
+                resultsContainer.innerHTML = '<p>No customers found.</p>';
+                return;
+            }
+            
+            let html = '<h3>Search Results</h3><div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 15px; margin-top: 15px;">';
+            
+            filteredCustomers.forEach(customer => {
+                html += `
+                    <div style="background: white; padding: 15px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1);">
+                        <h4>${customer.name}</h4>
+                        <p>Phone: ${customer.phone}</p>
+                        <p>Email: ${customer.email || 'N/A'}</p>
+                        <p>Address: ${customer.address || 'N/A'}</p>
+                        <p><strong>Balance: Rs ${(customer.balance || 0).toFixed(2)}</strong></p>
+                        <div style="display: flex; margin-top: 10px; gap: 10px;">
+                            <button class="btn btn-primary" onclick="viewCustomerDetails(${customer.id})">View Details</button>
+                            <button class="btn btn-success" onclick="receivePayment(${customer.id})">Receive Payment</button>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            html += '</div>';
+            resultsContainer.innerHTML = html;
+        }
+
+        // Receive payment from customer
+        function receivePayment(customerId) {
+            const customer = customers.find(c => c.id === customerId);
+            if (!customer) return;
+            
+            currentCustomerForPayment = customer;
+            
+            // Show customer balance info
+            const balanceInfo = document.getElementById('customerBalanceInfo');
+            balanceInfo.innerHTML = `
+                <h4>Customer: ${customer.name}</h4>
+                <p>Phone: ${customer.phone}</p>
+                <p>Email: ${customer.email || 'N/A'}</p>
+                <p class="balance-amount">Current Balance: Rs ${(customer.balance || 0).toFixed(2)}</p>
+            `;
+            
+            // Load payment history
+            loadPaymentHistory(customerId);
+            
+            // Reset payment form
+            document.getElementById('paymentAmountInput').value = '';
+            document.getElementById('paymentNotes').value = '';
+            document.getElementById('paymentMethod').value = 'cash';
+            
+            // Show payment section
+            document.getElementById('paymentHistorySection').style.display = 'block';
+            
+            // Scroll to payment section
+            document.getElementById('paymentHistorySection').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function loadPaymentHistory(customerId) {
+            const customer = customers.find(c => c.id === customerId);
+            if (!customer) return;
+            
+            const paymentHistoryList = document.getElementById('paymentHistoryList');
+            
+            if (!customer.transactions || customer.transactions.length === 0) {
+                paymentHistoryList.innerHTML = '<p>No payment history found.</p>';
+                return;
+            }
+            
+            // Filter only payment transactions
+            const paymentTransactions = customer.transactions.filter(t => t.type === 'payment');
+            
+            if (paymentTransactions.length === 0) {
+                paymentHistoryList.innerHTML = '<p>No payment history found.</p>';
+                return;
+            }
+            
+            let html = '';
+            paymentTransactions.reverse().forEach(t => {
+                html += `
+                    <div class="payment-item">
+                        <div>
+                            <strong>${t.date} ${t.time || ''}</strong>
+                            <div class="payment-date">Receipt: ${t.receiptNumber || 'N/A'}</div>
+                            <div class="payment-date">Method: ${t.paymentMethod || 'Cash'}</div>
+                            ${t.notes ? `<div class="payment-date">Notes: ${t.notes}</div>` : ''}
+                        </div>
+                        <div>
+                            <div class="payment-amount">Rs ${t.amount.toFixed(2)}</div>
+                            <div class="payment-type payment">PAYMENT</div>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            paymentHistoryList.innerHTML = html;
+        }
+
+        // Process customer payment
+        document.getElementById('processCustomerPaymentBtn').addEventListener('click', async function() {
+            if (!currentCustomerForPayment) {
+                alert('No customer selected for payment.');
+                return;
+            }
+            
+            const paymentAmount = parseFloat(document.getElementById('paymentAmountInput').value);
+            const paymentMethod = document.getElementById('paymentMethod').value;
+            const paymentNotes = document.getElementById('paymentNotes').value;
+            const sendWhatsapp = document.getElementById('sendPaymentWhatsappCheckbox').checked;
+            
+            if (!paymentAmount || paymentAmount <= 0) {
+                alert('Please enter a valid payment amount.');
+                return;
+            }
+            
+            if (paymentAmount > currentCustomerForPayment.balance) {
+                alert(`Payment amount cannot exceed customer balance of Rs ${currentCustomerForPayment.balance.toFixed(2)}.`);
+                return;
+            }
+            
+            // Update customer balance
+            const customerIndex = customers.findIndex(c => c.id === currentCustomerForPayment.id);
+            if (customerIndex === -1) return;
+            
+            const oldBalance = customers[customerIndex].balance || 0;
+            const newBalance = oldBalance - paymentAmount;
+            
+            customers[customerIndex].balance = newBalance;
+            
+            // Generate receipt number
+            const receiptNumber = `PAY${Date.now().toString().slice(-6)}`;
+            
+            // Add payment transaction to customer
+            if (!customers[customerIndex].transactions) {
+                customers[customerIndex].transactions = [];
+            }
+            
+            const paymentTransaction = {
+                id: Date.now(),
+                receiptNumber: receiptNumber,
+                date: new Date().toLocaleDateString(),
+                time: new Date().toLocaleTimeString(),
+                type: 'payment',
+                amount: paymentAmount,
+                paymentMethod: paymentMethod,
+                notes: paymentNotes,
+                oldBalance: oldBalance,
+                newBalance: newBalance,
+                whatsappSent: false
+            };
+            
+            customers[customerIndex].transactions.push(paymentTransaction);
+            
+            // Add to main transactions
+            const mainTransaction = {
+                id: Date.now(),
+                receiptNumber: receiptNumber,
+                type: 'payment',
+                customer: customers[customerIndex].name,
+                customerId: customers[customerIndex].id,
+                customerPhone: customers[customerIndex].phone,
+                customerEmail: customers[customerIndex].email,
+                productName: 'Payment Received',
+                amount: paymentAmount,
+                oldBalance: oldBalance,
+                newBalance: newBalance,
+                date: new Date().toLocaleDateString(),
+                time: new Date().toLocaleTimeString(),
+                paymentMethod: paymentMethod,
+                notes: paymentNotes,
+                whatsappSent: false,
+                whatsappFailed: false
+            };
+            
+            transactions.push(mainTransaction);
+            
+            // Save to localStorage
+            localStorage.setItem('ahmedeenCustomers', JSON.stringify(customers));
+            localStorage.setItem('ahmedeenTransactions', JSON.stringify(transactions));
+            
+            // Send WhatsApp notification for payment
+            if (sendWhatsapp && customers[customerIndex].phone) {
+                const whatsappMessage = whatsappSettings.paymentTemplate
+                    .replace(/{customer_name}/g, customers[customerIndex].name)
+                    .replace(/{payment_amount}/g, paymentAmount.toFixed(2))
+                    .replace(/{old_balance}/g, oldBalance.toFixed(2))
+                    .replace(/{new_balance}/g, newBalance.toFixed(2))
+                    .replace(/{date}/g, new Date().toLocaleDateString());
+                
+                try {
+                    await sendWhatsAppMessage(customers[customerIndex].phone, whatsappMessage, 'payment', customers[customerIndex].name, mainTransaction.id);
+                    mainTransaction.whatsappSent = true;
+                    paymentTransaction.whatsappSent = true;
+                } catch (error) {
+                    mainTransaction.whatsappFailed = true;
+                }
+                
+                // Update transactions with WhatsApp status
+                const transactionIndex = transactions.findIndex(t => t.id === mainTransaction.id);
+                if (transactionIndex !== -1) {
+                    transactions[transactionIndex] = mainTransaction;
+                    localStorage.setItem('ahmedeenTransactions', JSON.stringify(transactions));
+                }
+                
+                // Update customer transaction
+                const customerTransactionIndex = customers[customerIndex].transactions.findIndex(t => t.id === paymentTransaction.id);
+                if (customerTransactionIndex !== -1) {
+                    customers[customerIndex].transactions[customerTransactionIndex] = paymentTransaction;
+                    localStorage.setItem('ahmedeenCustomers', JSON.stringify(customers));
+                }
+            }
+            
+            // Generate payment receipt
+            generatePaymentReceipt(customers[customerIndex], paymentTransaction, mainTransaction);
+            
+            // Reload data
+            loadPaymentHistory(currentCustomerForPayment.id);
+            loadDashboardData();
+            loadWhatsappHistory();
+            loadReceiptHistory();
+            
+            // Update balance info
+            document.getElementById('customerBalanceInfo').innerHTML = `
+                <h4>Customer: ${customers[customerIndex].name}</h4>
+                <p>Phone: ${customers[customerIndex].phone}</p>
+                <p class="balance-amount">Current Balance: Rs ${newBalance.toFixed(2)}</p>
+                <p style="color: #27ae60; font-weight: 600;">Payment of Rs ${paymentAmount.toFixed(2)} received successfully!</p>
+            `;
+            
+            // Reset payment form
+            document.getElementById('paymentAmountInput').value = '';
+            document.getElementById('paymentNotes').value = '';
+            
+            alert(`Payment of Rs ${paymentAmount.toFixed(2)} received successfully!`);
+        });
+
+        function generatePaymentReceipt(customer, paymentTransaction, mainTransaction) {
+            const receiptHtml = generateProfessionalReceipt(mainTransaction, 'payment');
+            document.getElementById('paymentReceiptContent').innerHTML = receiptHtml;
+            
+            // Show WhatsApp status
+            if (mainTransaction.whatsappSent) {
+                document.getElementById('paymentWhatsappStatusSection').innerHTML = '<div class="whatsapp-status sent">WhatsApp opened for sending!</div>';
+                document.getElementById('resendPaymentWhatsappBtn').style.display = 'inline-block';
+            } else if (mainTransaction.whatsappFailed) {
+                document.getElementById('paymentWhatsappStatusSection').innerHTML = '<div class="whatsapp-status failed">Failed to open WhatsApp. You can resend.</div>';
+                document.getElementById('resendPaymentWhatsappBtn').style.display = 'inline-block';
+            }
+            
+            // Store current transaction for WhatsApp resend
+            currentTransactionForWhatsapp = mainTransaction;
+            
+            document.getElementById('paymentReceiptModal').style.display = 'flex';
+        }
+
+        // Payment receipt modal controls
+        document.getElementById('closePaymentReceiptModal').addEventListener('click', function() {
+            document.getElementById('paymentReceiptModal').style.display = 'none';
+            currentTransactionForWhatsapp = null;
+        });
+
+        document.getElementById('printPaymentReceiptBtn').addEventListener('click', function() {
+            const receiptContent = document.getElementById('paymentReceiptContent').innerHTML;
+            const printWindow = window.open('', '_blank');
+            printWindow.document.write(`
+                <html>
+                <head>
+                    <title>Print Payment Receipt</title>
+                    <style>
+                        ${document.querySelector('style').textContent}
+                    </style>
+                    <link href="https://fonts.googleapis.com/css2?family=Libre+Barcode+128&display=swap" rel="stylesheet">
+                </head>
+                <body>
+                    ${receiptContent}
+                    <script>
+                        window.onload = function() {
+                            window.print();
+                            setTimeout(function() {
+                                window.close();
+                            }, 500);
+                        };
+                    <\/script>
+                </body>
+                </html>
+            `);
+            printWindow.document.close();
+        });
+
+        document.getElementById('downloadPaymentReceiptBtn').addEventListener('click', function() {
+            const element = document.querySelector('#paymentReceiptContent .receipt-container');
+            
+            html2canvas(element).then(canvas => {
+                const { jsPDF } = window.jspdf;
+                const imgData = canvas.toDataURL('image/png');
+                const pdf = new jsPDF('p', 'mm', 'a4');
+                const imgWidth = 190;
+                const imgHeight = canvas.height * imgWidth / canvas.width;
+                
+                pdf.addImage(imgData, 'PNG', 10, 10, imgWidth, imgHeight);
+                
+                // Add receipt number to filename
+                const receiptNumber = currentTransactionForWhatsapp ? currentTransactionForWhatsapp.receiptNumber : 'Payment_Receipt';
+                pdf.save(`${receiptNumber}_${Date.now()}.pdf`);
+            });
+        });
+
+        document.getElementById('sendPaymentWhatsappBtn').addEventListener('click', async function() {
+            if (!currentTransactionForWhatsapp) {
+                alert('No payment receipt available to send via WhatsApp.');
+                return;
+            }
+            
+            // Ask for WhatsApp number
+            const whatsappNumber = prompt('Enter customer WhatsApp number:', 
+                                         currentTransactionForWhatsapp.customerPhone || '');
+            
+            if (!whatsappNumber) return;
+            
+            // Generate WhatsApp message
+            const message = `📚 *${receiptSettings.shopName}*
+-------------------------
+*ادائیگی کی رسید نمبر:* ${currentTransactionForWhatsapp.receiptNumber}
+*تاریخ:* ${currentTransactionForWhatsapp.date} ${currentTransactionForWhatsapp.time}
+*گاہک:* ${currentTransactionForWhatsapp.customer}
+*ادائیگی کی مقدار:* Rs ${currentTransactionForWhatsapp.amount.toFixed(2)}
+*پچھلا بیلنس:* Rs ${currentTransactionForWhatsapp.oldBalance.toFixed(2)}
+*نیا بیلنس:* Rs ${currentTransactionForWhatsapp.newBalance.toFixed(2)}
+*طریقہ:* ${currentTransactionForWhatsapp.paymentMethod || 'نقد'}
+-------------------------
+${receiptSettings.shopPhone ? `📞 ${receiptSettings.shopPhone}` : ''}
+${receiptSettings.shopAddress ? `📍 ${receiptSettings.shopAddress}` : ''}
+
+اللہ پاک آپ کو خوش رکھے 🤲`;
+            
+            // Send via WhatsApp
+            try {
+                await sendWhatsAppMessage(whatsappNumber, message, 'payment_receipt', currentTransactionForWhatsapp.customer, currentTransactionForWhatsapp.id);
+                document.getElementById('paymentWhatsappStatusSection').innerHTML = 
+                    '<div class="whatsapp-status sent">WhatsApp opened for sending!</div>';
+                alert('WhatsApp Web opened! Please send the message manually.');
+            } catch (error) {
+                document.getElementById('paymentWhatsappStatusSection').innerHTML = 
+                    '<div class="whatsapp-status failed">Failed to open WhatsApp.</div>';
+                alert('Failed to open WhatsApp. Please check phone number.');
+            }
+        });
+
+        document.getElementById('resendPaymentWhatsappBtn').addEventListener('click', async function() {
+            if (!currentTransactionForWhatsapp) return;
+            
+            // Find WhatsApp history for this transaction
+            const whatsappRecord = whatsappHistory.find(w => w.transactionId === currentTransactionForWhatsapp.id);
+            
+            if (!whatsappRecord) {
+                alert('No WhatsApp record found for this transaction.');
+                return;
+            }
+            
+            try {
+                await sendWhatsAppMessage(whatsappRecord.phone, whatsappRecord.message, whatsappRecord.type, whatsappRecord.customer, whatsappRecord.transactionId);
+                alert('WhatsApp Web opened for resending!');
+            } catch (error) {
+                alert('Failed to open WhatsApp. Please check phone number.');
+            }
+        });
+
+        // Stock management
+        function loadStockTable() {
+            const stockTable = document.getElementById('stockTable').getElementsByTagName('tbody')[0];
+            stockTable.innerHTML = '';
+            
+            products.forEach(product => {
+                const row = stockTable.insertRow();
+                row.innerHTML = `
+                    <td>${product.code}</td>
+                    <td>${product.name}</td>
+                    <td>${product.quantity}</td>
+                    <td>${product.dateAdded}</td>
+                    <td>
+                        <button class="action-btn btn-primary" onclick="updateStock(${product.id})">Update Stock</button>
+                    </td>
+                `;
+            });
+        }
+
+        function updateStock(productId) {
+            const productIndex = products.findIndex(p => p.id === productId);
+            if (productIndex === -1) return;
+            
+            const newStock = prompt(`Enter new stock quantity for ${products[productIndex].name}:`, products[productIndex].quantity);
+            
+            if (newStock !== null && !isNaN(newStock) && parseInt(newStock) >= 0) {
+                products[productIndex].quantity = parseInt(newStock);
+                localStorage.setItem('ahmedeenProducts', JSON.stringify(products));
+                loadStockTable();
+                alert('Stock updated successfully!');
+            }
+        }
+
+        // Daily summary
+        function loadDailySummary() {
+            const today = new Date().toLocaleDateString();
+            const todayTransactions = transactions.filter(t => t.date === today);
+            const todayWhatsapp = whatsappHistory.filter(w => w.date === today);
+            
+            let dailySalesTotal = 0;
+            let productsSold = 0;
+            
+            todayTransactions.forEach(t => {
+                if (t.type !== 'payment') {
+                    dailySalesTotal += t.amount;
+                }
+                
+                if (t.items) {
+                    t.items.forEach(item => {
+                        productsSold += item.quantity;
+                    });
+                } else if (t.type !== 'payment') {
+                    productsSold += 1;
+                }
+            });
+            
+            document.getElementById('dailySalesTotal').textContent = `Rs ${dailySalesTotal.toFixed(2)}`;
+            document.getElementById('productsSold').textContent = productsSold;
+            document.getElementById('receiptsGenerated').textContent = todayTransactions.length;
+            
+            const dailyTransactionsTable = document.getElementById('dailyTransactions').getElementsByTagName('tbody')[0];
+            dailyTransactionsTable.innerHTML = '';
+            
+            todayTransactions.forEach(t => {
+                const row = dailyTransactionsTable.insertRow();
+                
+                let typeDisplay = '';
+                let typeColor = '';
+                let receiptStatus = '-';
+                
+                if (t.type === 'credit_sale') {
+                    typeDisplay = 'Credit Sale';
+                    typeColor = '#e74c3c';
+                } else if (t.type === 'payment') {
+                    typeDisplay = 'Payment';
+                    typeColor = '#27ae60';
+                } else {
+                    typeDisplay = 'Cash Sale';
+                    typeColor = '#3498db';
+                }
+                
+                // Check if receipt was generated
+                if (t.receiptNumber) {
+                    receiptStatus = `<button class="action-btn btn-primary" onclick="viewReceipt('${t.id}')">View</button>`;
+                }
+                
+                row.innerHTML = `
+                    <td>${t.time}</td>
+                    <td>${t.customer || 'Walk-in'}</td>
+                    <td><span style="color: ${typeColor}">${typeDisplay}</span></td>
+                    <td>Rs ${t.amount.toFixed(2)}</td>
+                    <td>${receiptStatus}</td>
+                    <td>${t.productName}</td>
+                `;
+            });
+        }
+
+        // Initialize the application
+        function initApp() {
+            // Check if there's sample data, if not, create some
+            if (products.length === 0) {
+                // Create sample products
+                products = [
+                    {id: 1, code: "BK001", name: "Holy Quran", scalePrice: 500, costPrice: 400, quantity: 50, category: "Religious", dateAdded: new Date().toLocaleDateString()},
+                    {id: 2, code: "BK002", name: "Islamic History", scalePrice: 300, costPrice: 250, quantity: 30, category: "History", dateAdded: new Date().toLocaleDateString()},
+                    {id: 3, code: "ST001", name: "Notebook", scalePrice: 80, costPrice: 60, quantity: 100, category: "Stationery", dateAdded: new Date().toLocaleDateString()},
+                    {id: 4, code: "ST002", name: "Pen", scalePrice: 20, costPrice: 15, quantity: 200, category: "Stationery", dateAdded: new Date().toLocaleDateString()},
+                    {id: 5, code: "BK003", name: "Children Story Book", scalePrice: 150, costPrice: 120, quantity: 40, category: "Children", dateAdded: new Date().toLocaleDateString()}
+                ];
+                localStorage.setItem('ahmedeenProducts', JSON.stringify(products));
+            }
+            
+            if (customers.length === 0) {
+                // Create sample customers
+                customers = [
+                    {
+                        id: 1, 
+                        name: "Ali Ahmed", 
+                        phone: "03001234567", 
+                        email: "ali@example.com",
+                        address: "House 123, Street 5, Kamoon Shaheed", 
+                        balance: 1500, 
+                        transactions: [
+                            {
+                                id: 1001,
+                                receiptNumber: 'INV001001',
+                                date: new Date().toLocaleDateString(),
+                                time: new Date().toLocaleTimeString(),
+                                type: 'credit_sale',
+                                amount: 1500,
+                                items: [
+                                    {name: "Holy Quran", quantity: 3, price: 500}
+                                ],
+                                oldBalance: 0,
+                                newBalance: 1500,
+                                whatsappSent: true
+                            }
+                        ]
+                    },
+                    {
+                        id: 2, 
+                        name: "Fatima Khan", 
+                        phone: "03127654321", 
+                        email: "fatima@example.com",
+                        address: "Flat 45, Block C, Kamoon Shaheed", 
+                        balance: 0, 
+                        transactions: []
+                    }
+                ];
+                localStorage.setItem('ahmedeenCustomers', JSON.stringify(customers));
+            }
+            
+            // Load settings
+            loadWhatsappSettings();
+            loadReceiptSettings();
+            
+            // Update today's date on dashboard
+            document.getElementById('todayDate').textContent = new Date().toLocaleDateString('en-US', {
+                weekday: 'long',
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric'
+            });
+        }
+
+        // Initialize when page loads
+        window.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>
